@@ -1412,6 +1412,10 @@
             },
             "type": "array"
           },
+          "lists_pulled": {
+            "description": "When the screened lists were last refreshed.",
+            "type": "string"
+          },
           "matching": {
             "description": "Scored matching with ownership exposure; a string notice in preview.",
             "nullable": true,
@@ -1935,19 +1939,45 @@
         "description": "The bare host redirects to the product page.",
         "operationId": "root",
         "responses": {
-          "307": {
-            "description": "Redirect to https://tensorust.com/restricted-parties",
-            "headers": {
-              "Location": {
+          "200": {
+            "content": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "properties": {
+                    "api": {
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "type": "object"
+                    },
+                    "auth": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "openapi": {
+                      "type": "string"
+                    },
+                    "pricing": {
+                      "type": "string"
+                    },
+                    "trial": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
                 }
               }
-            }
+            },
+            "description": "JSON index of the API (any client that does not ask for text/html)"
+          },
+          "307": {
+            "description": "Accept: text/html: redirect to https://tensorust.com/restricted-parties"
           }
         },
         "security": [],
-        "summary": "Product page redirect",
+        "summary": "API index (JSON); browsers are redirected to the product page",
         "tags": [
           "meta"
         ]
@@ -2130,11 +2160,11 @@
     },
     "/v1/as-of": {
       "get": {
-        "description": "Was the entity on any of these lists (or a derived owned/controlled record) on that date. One Ed25519-signed evidence record per hit. Recorded history starts 2026-11-15. Feed plans; not screening keys.",
+        "description": "Was the entity on any of these lists (or a derived owned/controlled record) on that date. One Ed25519-signed evidence record per hit. Recorded history starts 2026-11-15. Feed plans; not screening keys. One of name or record_id is required.",
         "operationId": "asOf",
         "parameters": [
           {
-            "description": "Business name. Pass name or record_id.",
+            "description": "Business name. Pass name or record_id. Send name or record_id (one is required; the API answers 400 without either).",
             "example": "Huawei Technologies",
             "in": "query",
             "name": "name",
@@ -2145,7 +2175,7 @@
             }
           },
           {
-            "description": "Stable record id from the feed files.",
+            "description": "Stable record id from the feed files. Send name or record_id (one is required; the API answers 400 without either).",
             "in": "query",
             "name": "record_id",
             "required": false,
@@ -2254,6 +2284,10 @@
         "summary": "Point-in-time screen with signed evidence",
         "tags": [
           "screening"
+        ],
+        "x-tensorust-requires-one-of": [
+          "name",
+          "record_id"
         ]
       }
     },
@@ -3094,6 +3128,219 @@
         ]
       }
     },
+    "/v1/global/as-of": {
+      "get": {
+        "description": "Point-in-time answer from the recorded global change log, one sealed evidence record per matched list entry (SHA-256 over canonical JSON, Ed25519 signature; key at /v1/evidence-key). Global Pro, feed SLA, platform and enterprise keys.",
+        "operationId": "globalAsOf",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "e.g. eu_fsf:13",
+            "in": "query",
+            "name": "record_key",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "YYYY-MM-DD or an ISO time",
+            "in": "query",
+            "name": "date",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "threshold",
+            "schema": {
+              "format": "double",
+              "maximum": 1,
+              "minimum": 0.8,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "as_of, history_starts, any_on_list, results (sealed evidence)"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Plan without point-in-time answers."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "basicAuth": []
+          },
+          {
+            "apiKeyQuery": []
+          }
+        ],
+        "summary": "Was it on a global sanctions list on date D",
+        "tags": [
+          "global"
+        ]
+      }
+    },
+    "/v1/global/changes": {
+      "get": {
+        "description": "Every addition, removal and amendment on the global sanctions lists since recording began (December 14, 2026), with the entry as it stood. Global Pro, feed SLA, platform and enterprise keys.",
+        "operationId": "globalChanges",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "since",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after_id",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "list",
+            "schema": {
+              "enum": [
+                "ofac_sdn",
+                "ofac_cons",
+                "un_sc",
+                "eu_fsf",
+                "uk_fcdo",
+                "ca_sema",
+                "au_dfat"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "added,removed,changed",
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "maximum": 2000,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Include the starting state recorded by the first build.",
+            "in": "query",
+            "name": "baseline",
+            "schema": {
+              "enum": [
+                "1"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "count, next_after_id, events"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Plan without the global change log."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "basicAuth": []
+          },
+          {
+            "apiKeyQuery": []
+          }
+        ],
+        "summary": "Global change log",
+        "tags": [
+          "global"
+        ]
+      }
+    },
+    "/v1/global/lists": {
+      "get": {
+        "description": "Public: the global sanctions lists covered, entries per list and when each was last refreshed.",
+        "operationId": "globalLists",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "lists, entries, built_at"
+          }
+        },
+        "security": [
+          {}
+        ],
+        "summary": "Global lists covered",
+        "tags": [
+          "global"
+        ]
+      }
+    },
     "/v1/history": {
       "get": {
         "operationId": "history",
@@ -3205,6 +3452,199 @@
         "summary": "Audit trail of one record",
         "tags": [
           "feed"
+        ]
+      }
+    },
+    "/v1/kyb": {
+      "post": {
+        "description": "Screens the company and every owner and officer against the OFAC SDN and non-SDN, UN Security Council, EU, UK, Canada and Australia sanctions lists and the US restricted lists, and applies the OFAC 50 Percent Rule (aggregated) and the EU and UK ownership-and-control tests (one owner at a time, more than 50 percent, or control) to the ownership we hold and to the shares you declare. Decision hit/review/clear with reasons. Up to 50 owners and officers. Global plan keys count 1 + owners + officers names; without a key, $2.00 per check in USDC over x402 (402 with PAYMENT-REQUIRED, retry with PAYMENT-SIGNATURE).",
+        "operationId": "kybCheck",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "company": {
+                  "country": "GB",
+                  "name": "Acme Trading Ltd"
+                },
+                "officers": [
+                  {
+                    "name": "John Roe",
+                    "role": "director"
+                  }
+                ],
+                "owners": [
+                  {
+                    "name": "Jane Doe",
+                    "pct": 60,
+                    "type": "person"
+                  },
+                  {
+                    "name": "Northwind Holdings",
+                    "pct": 40,
+                    "type": "company"
+                  }
+                ]
+              },
+              "schema": {
+                "properties": {
+                  "company": {
+                    "properties": {
+                      "country": {
+                        "description": "ISO 3166-1 alpha-2",
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ],
+                    "type": "object"
+                  },
+                  "officers": {
+                    "items": {
+                      "properties": {
+                        "country": {
+                          "type": "string"
+                        },
+                        "dob": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "role": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 50,
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "properties": {
+                        "country": {
+                          "type": "string"
+                        },
+                        "dob": {
+                          "description": "YYYY or YYYY-MM-DD",
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "pct": {
+                          "format": "double",
+                          "maximum": 100,
+                          "minimum": 0,
+                          "type": "number"
+                        },
+                        "type": {
+                          "enum": [
+                            "person",
+                            "company"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 50,
+                    "type": "array"
+                  },
+                  "reference": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "company"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "decision, reasons, company result, declared_ownership per rule (ofac-50, eu-50, uk-50), owners and officers with their hits."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Bad request; nothing charged."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Payment required (x402)."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Key without a global plan."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Monthly allowance reached; nothing screened."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "basicAuth": []
+          },
+          {
+            "apiKeyQuery": []
+          },
+          {}
+        ],
+        "summary": "KYB check: a company, its owners and officers in one call",
+        "tags": [
+          "global"
         ]
       }
     },
@@ -3482,7 +3922,7 @@
     },
     "/v1/screen": {
       "get": {
-        "description": "Screens a business against DoD 1260H, Section 889, the FCC Covered List, UFLPA, BIOSECURE and OFAC as of a date, with owned or controlled affiliates (OFAC 50 Percent Rule, BIS Affiliates Rule), US entities under listed parties with identifiers, and a hit/review/clear decision. With a key: included in every plan. Without a key: x402 per-call payment, or preview=1 for a free sandbox answer.",
+        "description": "Screens a business against DoD 1260H, Section 889, the FCC Covered List, UFLPA, BIOSECURE and OFAC as of a date, with owned or controlled affiliates (OFAC 50 Percent Rule, BIS Affiliates Rule), US entities under listed parties with identifiers, and a hit/review/clear decision. With a key: included in every plan. Without a key: x402 per-call payment, or preview=1 for a free sandbox answer. Keys with the global plans (and x402 payments on /v1/screen) are screened against the OFAC SDN and non-SDN, UN, EU, UK, Canada and Australia sanctions lists too, with the OFAC, EU and UK ownership rules (fields global_entries per hit, ownership eu-50 and uk-50). Persons: pass dob and type=person to sharpen matches.",
         "operationId": "screen",
         "parameters": [
           {
@@ -3824,7 +4264,7 @@
     },
     "/v1/screen/batch": {
       "post": {
-        "description": "Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans.",
+        "description": "Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans. Keys with the global plans (and x402 payments on /v1/screen) are screened against the OFAC SDN and non-SDN, UN, EU, UK, Canada and Australia sanctions lists too, with the OFAC, EU and UK ownership rules (fields global_entries per hit, ownership eu-50 and uk-50). Persons: pass dob and type=person to sharpen matches.",
         "operationId": "screenBatch",
         "parameters": [
           {
@@ -4394,6 +4834,10 @@
     {
       "description": "Embeddable, signed 'screened by Tensorust' badges",
       "name": "badges"
+    },
+    {
+      "description": "Global sanctions screening: OFAC SDN and non-SDN, UN Security Council, EU, UK, Canada and Australia lists with OFAC, EU and UK ownership rules, the KYB check, the global change log and point-in-time answers.",
+      "name": "global"
     }
   ],
   "x-tensorust-checkout": "https://tensorust.com/restricted-parties?channel=openapi"

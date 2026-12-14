@@ -9,7 +9,7 @@ import (
 )
 
 // Version is the SDK release, sent in the User-Agent header.
-const Version = "0.3.0"
+const Version = "0.4.0"
 
 // UserAgent is the User-Agent value every client sends.
 const UserAgent = "tensorust-go/" + Version

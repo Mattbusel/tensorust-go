@@ -354,6 +354,72 @@ func (e GeofenceFileHeadParamsFile) Valid() bool {
 	}
 }
 
+// Defines values for GlobalChangesParamsList.
+const (
+	AuDfat   GlobalChangesParamsList = "au_dfat"
+	CaSema   GlobalChangesParamsList = "ca_sema"
+	EuFsf    GlobalChangesParamsList = "eu_fsf"
+	OfacCons GlobalChangesParamsList = "ofac_cons"
+	OfacSdn  GlobalChangesParamsList = "ofac_sdn"
+	UkFcdo   GlobalChangesParamsList = "uk_fcdo"
+	UnSc     GlobalChangesParamsList = "un_sc"
+)
+
+// Valid indicates whether the value is a known member of the GlobalChangesParamsList enum.
+func (e GlobalChangesParamsList) Valid() bool {
+	switch e {
+	case AuDfat:
+		return true
+	case CaSema:
+		return true
+	case EuFsf:
+		return true
+	case OfacCons:
+		return true
+	case OfacSdn:
+		return true
+	case UkFcdo:
+		return true
+	case UnSc:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GlobalChangesParamsBaseline.
+const (
+	GlobalChangesParamsBaselineN1 GlobalChangesParamsBaseline = "1"
+)
+
+// Valid indicates whether the value is a known member of the GlobalChangesParamsBaseline enum.
+func (e GlobalChangesParamsBaseline) Valid() bool {
+	switch e {
+	case GlobalChangesParamsBaselineN1:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for KybCheckJSONBodyOwnersType.
+const (
+	Company KybCheckJSONBodyOwnersType = "company"
+	Person  KybCheckJSONBodyOwnersType = "person"
+)
+
+// Valid indicates whether the value is a known member of the KybCheckJSONBodyOwnersType enum.
+func (e KybCheckJSONBodyOwnersType) Valid() bool {
+	switch e {
+	case Company:
+		return true
+	case Person:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for LatestFileParamsFile.
 const (
 	LatestFileParamsFileAffiliatesJsonl   LatestFileParamsFile = "affiliates.jsonl"
@@ -1030,6 +1096,9 @@ type ScreenResult struct {
 	Entity        *map[string]any                   `json:"entity"`
 	ListsChecked  *[]ScreenResult_ListsChecked_Item `json:"lists_checked,omitempty"`
 
+	// ListsPulled When the screened lists were last refreshed.
+	ListsPulled *string `json:"lists_pulled,omitempty"`
+
 	// Matching Scored matching with ownership exposure; a string notice in preview.
 	Matching           *ScreenResult_Matching `json:"matching"`
 	Note               *string                `json:"note"`
@@ -1244,10 +1313,10 @@ type AlertsParams struct {
 
 // AsOfParams defines parameters for AsOf.
 type AsOfParams struct {
-	// Name Business name. Pass name or record_id.
+	// Name Business name. Pass name or record_id. Send name or record_id (one is required; the API answers 400 without either).
 	Name *string `form:"name,omitempty" json:"name,omitempty"`
 
-	// RecordId Stable record id from the feed files.
+	// RecordId Stable record id from the feed files. Send name or record_id (one is required; the API answers 400 without either).
 	RecordId *string `form:"record_id,omitempty" json:"record_id,omitempty"`
 
 	// Date YYYY-MM-DD or an ISO time; default now. Not in the future.
@@ -1327,6 +1396,38 @@ type GeofenceFileHeadParams struct {
 // GeofenceFileHeadParamsFile defines parameters for GeofenceFileHead.
 type GeofenceFileHeadParamsFile string
 
+// GlobalAsOfParams defines parameters for GlobalAsOf.
+type GlobalAsOfParams struct {
+	Name *string `form:"name,omitempty" json:"name,omitempty"`
+
+	// RecordKey e.g. eu_fsf:13
+	RecordKey *string `form:"record_key,omitempty" json:"record_key,omitempty"`
+
+	// Date YYYY-MM-DD or an ISO time
+	Date      string   `form:"date" json:"date"`
+	Threshold *float64 `form:"threshold,omitempty" json:"threshold,omitempty"`
+}
+
+// GlobalChangesParams defines parameters for GlobalChanges.
+type GlobalChangesParams struct {
+	Since   *time.Time               `form:"since,omitempty" json:"since,omitempty"`
+	AfterId *int                     `form:"after_id,omitempty" json:"after_id,omitempty"`
+	List    *GlobalChangesParamsList `form:"list,omitempty" json:"list,omitempty"`
+
+	// Kind added,removed,changed
+	Kind  *string `form:"kind,omitempty" json:"kind,omitempty"`
+	Limit *int    `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Baseline Include the starting state recorded by the first build.
+	Baseline *GlobalChangesParamsBaseline `form:"baseline,omitempty" json:"baseline,omitempty"`
+}
+
+// GlobalChangesParamsList defines parameters for GlobalChanges.
+type GlobalChangesParamsList string
+
+// GlobalChangesParamsBaseline defines parameters for GlobalChanges.
+type GlobalChangesParamsBaseline string
+
 // HistoryParams defines parameters for History.
 type HistoryParams struct {
 	// RecordId Stable record id. Pass record_id or name.
@@ -1338,6 +1439,34 @@ type HistoryParams struct {
 	// AsOf YYYY-MM-DD or ISO time; adds on_list_as_of.
 	AsOf *string `form:"as_of,omitempty" json:"as_of,omitempty"`
 }
+
+// KybCheckJSONBody defines body for KybCheck for application/json ContentType.
+type KybCheckJSONBody struct {
+	Company struct {
+		// Country ISO 3166-1 alpha-2
+		Country *string `json:"country,omitempty"`
+		Name    string  `json:"name"`
+	} `json:"company"`
+	Officers *[]struct {
+		Country *string `json:"country,omitempty"`
+		Dob     *string `json:"dob,omitempty"`
+		Name    string  `json:"name"`
+		Role    *string `json:"role,omitempty"`
+	} `json:"officers,omitempty"`
+	Owners *[]struct {
+		Country *string `json:"country,omitempty"`
+
+		// Dob YYYY or YYYY-MM-DD
+		Dob  *string                     `json:"dob,omitempty"`
+		Name string                      `json:"name"`
+		Pct  *float64                    `json:"pct,omitempty"`
+		Type *KybCheckJSONBodyOwnersType `json:"type,omitempty"`
+	} `json:"owners,omitempty"`
+	Reference *string `json:"reference,omitempty"`
+}
+
+// KybCheckJSONBodyOwnersType defines model for KybCheckJSONBody.Owners.Type.
+type KybCheckJSONBodyOwnersType string
 
 // LatestFileParams defines parameters for LatestFile.
 type LatestFileParams struct {
@@ -1445,6 +1574,9 @@ type BadgeVerifyParamsFormat string
 
 // BadgeIssuePostJSONRequestBody defines body for BadgeIssuePost for application/json ContentType.
 type BadgeIssuePostJSONRequestBody = BadgeRequest
+
+// KybCheckJSONRequestBody defines body for KybCheck for application/json ContentType.
+type KybCheckJSONRequestBody KybCheckJSONBody
 
 // ScreenPostJSONRequestBody defines body for ScreenPost for application/json ContentType.
 type ScreenPostJSONRequestBody = ScreenRequest
@@ -5267,6 +5399,14 @@ func (a *ScreenResult) UnmarshalJSON(b []byte) error {
 		delete(object, "lists_checked")
 	}
 
+	if raw, found := object["lists_pulled"]; found {
+		err = runtime.JSONUnmarshal(raw, &a.ListsPulled)
+		if err != nil {
+			return fmt.Errorf("error reading 'lists_pulled': %w", err)
+		}
+		delete(object, "lists_pulled")
+	}
+
 	if raw, found := object["matching"]; found {
 		err = runtime.JSONUnmarshal(raw, &a.Matching)
 		if err != nil {
@@ -5411,6 +5551,13 @@ func (a ScreenResult) MarshalJSON() ([]byte, error) {
 		object["lists_checked"], err = runtime.JSONMarshal(a.ListsChecked)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'lists_checked': %w", err)
+		}
+	}
+
+	if a.ListsPulled != nil {
+		object["lists_pulled"], err = runtime.JSONMarshal(a.ListsPulled)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'lists_pulled': %w", err)
 		}
 	}
 
@@ -7700,7 +7847,7 @@ func WithRequestEditorFn(fn RequestEditorFn) ClientOption {
 // The interface specification for the client above.
 type ClientInterface interface {
 
-	// Root Product page redirect
+	// Root API index (JSON); browsers are redirected to the product page
 	//
 	// The bare host redirects to the product page.
 	//
@@ -7726,7 +7873,7 @@ type ClientInterface interface {
 
 	// AsOf Point-in-time screen with signed evidence
 	//
-	// Was the entity on any of these lists (or a derived owned/controlled record) on that date. One Ed25519-signed evidence record per hit. Recorded history starts 2026-11-15. Feed plans; not screening keys.
+	// Was the entity on any of these lists (or a derived owned/controlled record) on that date. One Ed25519-signed evidence record per hit. Recorded history starts 2026-11-15. Feed plans; not screening keys. One of name or record_id is required.
 	//
 	// Corresponds with GET /v1/as-of (the `AsOf` operationId).
 	AsOf(ctx context.Context, params *AsOfParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -7797,10 +7944,49 @@ type ClientInterface interface {
 	// Corresponds with HEAD /v1/geofence/latest/{file} (the `GeofenceFileHead` operationId).
 	GeofenceFileHead(ctx context.Context, file GeofenceFileHeadParamsFile, params *GeofenceFileHeadParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GlobalAsOf Was it on a global sanctions list on date D
+	//
+	// Point-in-time answer from the recorded global change log, one sealed evidence record per matched list entry (SHA-256 over canonical JSON, Ed25519 signature; key at /v1/evidence-key). Global Pro, feed SLA, platform and enterprise keys.
+	//
+	// Corresponds with GET /v1/global/as-of (the `GlobalAsOf` operationId).
+	GlobalAsOf(ctx context.Context, params *GlobalAsOfParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GlobalChanges Global change log
+	//
+	// Every addition, removal and amendment on the global sanctions lists since recording began (December 14, 2026), with the entry as it stood. Global Pro, feed SLA, platform and enterprise keys.
+	//
+	// Corresponds with GET /v1/global/changes (the `GlobalChanges` operationId).
+	GlobalChanges(ctx context.Context, params *GlobalChangesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GlobalLists Global lists covered
+	//
+	// Public: the global sanctions lists covered, entries per list and when each was last refreshed.
+	//
+	// Corresponds with GET /v1/global/lists (the `GlobalLists` operationId).
+	GlobalLists(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// History Audit trail of one record
 	//
 	// Corresponds with GET /v1/history (the `History` operationId).
 	History(ctx context.Context, params *HistoryParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// KybCheckWithBody KYB check: a company, its owners and officers in one call
+	//
+	// Screens the company and every owner and officer against the OFAC SDN and non-SDN, UN Security Council, EU, UK, Canada and Australia sanctions lists and the US restricted lists, and applies the OFAC 50 Percent Rule (aggregated) and the EU and UK ownership-and-control tests (one owner at a time, more than 50 percent, or control) to the ownership we hold and to the shares you declare. Decision hit/review/clear with reasons. Up to 50 owners and officers. Global plan keys count 1 + owners + officers names; without a key, $2.00 per check in USDC over x402 (402 with PAYMENT-REQUIRED, retry with PAYMENT-SIGNATURE).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/kyb (the `KybCheck` operationId).
+	KybCheckWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// KybCheck KYB check: a company, its owners and officers in one call
+	//
+	// Screens the company and every owner and officer against the OFAC SDN and non-SDN, UN Security Council, EU, UK, Canada and Australia sanctions lists and the US restricted lists, and applies the OFAC 50 Percent Rule (aggregated) and the EU and UK ownership-and-control tests (one owner at a time, more than 50 percent, or control) to the ownership we hold and to the shares you declare. Decision hit/review/clear with reasons. Up to 50 owners and officers. Global plan keys count 1 + owners + officers names; without a key, $2.00 per check in USDC over x402 (402 with PAYMENT-REQUIRED, retry with PAYMENT-SIGNATURE).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/kyb (the `KybCheck` operationId).
+	KybCheck(ctx context.Context, body KybCheckJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// LatestFile Download a premium file
 	//
@@ -7814,7 +8000,7 @@ type ClientInterface interface {
 
 	// Screen Screen one business
 	//
-	// Screens a business against DoD 1260H, Section 889, the FCC Covered List, UFLPA, BIOSECURE and OFAC as of a date, with owned or controlled affiliates (OFAC 50 Percent Rule, BIS Affiliates Rule), US entities under listed parties with identifiers, and a hit/review/clear decision. With a key: included in every plan. Without a key: x402 per-call payment, or preview=1 for a free sandbox answer.
+	// Screens a business against DoD 1260H, Section 889, the FCC Covered List, UFLPA, BIOSECURE and OFAC as of a date, with owned or controlled affiliates (OFAC 50 Percent Rule, BIS Affiliates Rule), US entities under listed parties with identifiers, and a hit/review/clear decision. With a key: included in every plan. Without a key: x402 per-call payment, or preview=1 for a free sandbox answer. Keys with the global plans (and x402 payments on /v1/screen) are screened against the OFAC SDN and non-SDN, UN, EU, UK, Canada and Australia sanctions lists too, with the OFAC, EU and UK ownership rules (fields global_entries per hit, ownership eu-50 and uk-50). Persons: pass dob and type=person to sharpen matches.
 	//
 	// Corresponds with GET /v1/screen (the `Screen` operationId).
 	Screen(ctx context.Context, params *ScreenParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -7835,7 +8021,7 @@ type ClientInterface interface {
 
 	// ScreenBatchWithBody Batch screen (CSV or JSON)
 	//
-	// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans.
+	// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans. Keys with the global plans (and x402 payments on /v1/screen) are screened against the OFAC SDN and non-SDN, UN, EU, UK, Canada and Australia sanctions lists too, with the OFAC, EU and UK ownership rules (fields global_entries per hit, ownership eu-50 and uk-50). Persons: pass dob and type=person to sharpen matches.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -7844,7 +8030,7 @@ type ClientInterface interface {
 
 	// ScreenBatch Batch screen (CSV or JSON)
 	//
-	// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans.
+	// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans. Keys with the global plans (and x402 payments on /v1/screen) are screened against the OFAC SDN and non-SDN, UN, EU, UK, Canada and Australia sanctions lists too, with the OFAC, EU and UK ownership rules (fields global_entries per hit, ownership eu-50 and uk-50). Persons: pass dob and type=person to sharpen matches.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -7890,7 +8076,7 @@ type ClientInterface interface {
 	BadgeVerify(ctx context.Context, token string, params *BadgeVerifyParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 }
 
-// Root Product page redirect
+// Root API index (JSON); browsers are redirected to the product page
 //
 // The bare host redirects to the product page.
 //
@@ -7956,7 +8142,7 @@ func (c *Client) Alerts(ctx context.Context, params *AlertsParams, reqEditors ..
 
 // AsOf Point-in-time screen with signed evidence
 //
-// Was the entity on any of these lists (or a derived owned/controlled record) on that date. One Ed25519-signed evidence record per hit. Recorded history starts 2026-11-15. Feed plans; not screening keys.
+// Was the entity on any of these lists (or a derived owned/controlled record) on that date. One Ed25519-signed evidence record per hit. Recorded history starts 2026-11-15. Feed plans; not screening keys. One of name or record_id is required.
 //
 // Corresponds with GET /v1/as-of (the `AsOf` operationId).
 func (c *Client) AsOf(ctx context.Context, params *AsOfParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -8137,11 +8323,100 @@ func (c *Client) GeofenceFileHead(ctx context.Context, file GeofenceFileHeadPara
 	return c.Client.Do(req)
 }
 
+// GlobalAsOf Was it on a global sanctions list on date D
+//
+// Point-in-time answer from the recorded global change log, one sealed evidence record per matched list entry (SHA-256 over canonical JSON, Ed25519 signature; key at /v1/evidence-key). Global Pro, feed SLA, platform and enterprise keys.
+//
+// Corresponds with GET /v1/global/as-of (the `GlobalAsOf` operationId).
+func (c *Client) GlobalAsOf(ctx context.Context, params *GlobalAsOfParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGlobalAsOfRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GlobalChanges Global change log
+//
+// Every addition, removal and amendment on the global sanctions lists since recording began (December 14, 2026), with the entry as it stood. Global Pro, feed SLA, platform and enterprise keys.
+//
+// Corresponds with GET /v1/global/changes (the `GlobalChanges` operationId).
+func (c *Client) GlobalChanges(ctx context.Context, params *GlobalChangesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGlobalChangesRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GlobalLists Global lists covered
+//
+// Public: the global sanctions lists covered, entries per list and when each was last refreshed.
+//
+// Corresponds with GET /v1/global/lists (the `GlobalLists` operationId).
+func (c *Client) GlobalLists(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGlobalListsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // History Audit trail of one record
 //
 // Corresponds with GET /v1/history (the `History` operationId).
 func (c *Client) History(ctx context.Context, params *HistoryParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewHistoryRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// KybCheckWithBody KYB check: a company, its owners and officers in one call
+//
+// Screens the company and every owner and officer against the OFAC SDN and non-SDN, UN Security Council, EU, UK, Canada and Australia sanctions lists and the US restricted lists, and applies the OFAC 50 Percent Rule (aggregated) and the EU and UK ownership-and-control tests (one owner at a time, more than 50 percent, or control) to the ownership we hold and to the shares you declare. Decision hit/review/clear with reasons. Up to 50 owners and officers. Global plan keys count 1 + owners + officers names; without a key, $2.00 per check in USDC over x402 (402 with PAYMENT-REQUIRED, retry with PAYMENT-SIGNATURE).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/kyb (the `KybCheck` operationId).
+func (c *Client) KybCheckWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewKybCheckRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// KybCheck KYB check: a company, its owners and officers in one call
+//
+// Screens the company and every owner and officer against the OFAC SDN and non-SDN, UN Security Council, EU, UK, Canada and Australia sanctions lists and the US restricted lists, and applies the OFAC 50 Percent Rule (aggregated) and the EU and UK ownership-and-control tests (one owner at a time, more than 50 percent, or control) to the ownership we hold and to the shares you declare. Decision hit/review/clear with reasons. Up to 50 owners and officers. Global plan keys count 1 + owners + officers names; without a key, $2.00 per check in USDC over x402 (402 with PAYMENT-REQUIRED, retry with PAYMENT-SIGNATURE).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/kyb (the `KybCheck` operationId).
+func (c *Client) KybCheck(ctx context.Context, body KybCheckJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewKybCheckRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -8184,7 +8459,7 @@ func (c *Client) LatestFileHead(ctx context.Context, file LatestFileHeadParamsFi
 
 // Screen Screen one business
 //
-// Screens a business against DoD 1260H, Section 889, the FCC Covered List, UFLPA, BIOSECURE and OFAC as of a date, with owned or controlled affiliates (OFAC 50 Percent Rule, BIS Affiliates Rule), US entities under listed parties with identifiers, and a hit/review/clear decision. With a key: included in every plan. Without a key: x402 per-call payment, or preview=1 for a free sandbox answer.
+// Screens a business against DoD 1260H, Section 889, the FCC Covered List, UFLPA, BIOSECURE and OFAC as of a date, with owned or controlled affiliates (OFAC 50 Percent Rule, BIS Affiliates Rule), US entities under listed parties with identifiers, and a hit/review/clear decision. With a key: included in every plan. Without a key: x402 per-call payment, or preview=1 for a free sandbox answer. Keys with the global plans (and x402 payments on /v1/screen) are screened against the OFAC SDN and non-SDN, UN, EU, UK, Canada and Australia sanctions lists too, with the OFAC, EU and UK ownership rules (fields global_entries per hit, ownership eu-50 and uk-50). Persons: pass dob and type=person to sharpen matches.
 //
 // Corresponds with GET /v1/screen (the `Screen` operationId).
 func (c *Client) Screen(ctx context.Context, params *ScreenParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -8235,7 +8510,7 @@ func (c *Client) ScreenPost(ctx context.Context, params *ScreenPostParams, body 
 
 // ScreenBatchWithBody Batch screen (CSV or JSON)
 //
-// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans.
+// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans. Keys with the global plans (and x402 payments on /v1/screen) are screened against the OFAC SDN and non-SDN, UN, EU, UK, Canada and Australia sanctions lists too, with the OFAC, EU and UK ownership rules (fields global_entries per hit, ownership eu-50 and uk-50). Persons: pass dob and type=person to sharpen matches.
 //
 // Takes any type of body and a specified content type.
 //
@@ -8254,7 +8529,7 @@ func (c *Client) ScreenBatchWithBody(ctx context.Context, params *ScreenBatchPar
 
 // ScreenBatch Batch screen (CSV or JSON)
 //
-// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans.
+// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans. Keys with the global plans (and x402 payments on /v1/screen) are screened against the OFAC SDN and non-SDN, UN, EU, UK, Canada and Australia sanctions lists too, with the OFAC, EU and UK ownership rules (fields global_entries per hit, ownership eu-50 and uk-50). Persons: pass dob and type=person to sharpen matches.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -9125,6 +9400,233 @@ func NewGeofenceFileHeadRequest(server string, file GeofenceFileHeadParamsFile, 
 	return req, nil
 }
 
+// NewGlobalAsOfRequest constructs an http.Request for the GlobalAsOf method
+func NewGlobalAsOfRequest(server string, params *GlobalAsOfParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v1/global/as-of"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Name != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "name", *params.Name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.RecordKey != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "record_key", *params.RecordKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "date", params.Date, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.Threshold != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "threshold", *params.Threshold, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "number", Format: "double"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGlobalChangesRequest constructs an http.Request for the GlobalChanges method
+func NewGlobalChangesRequest(server string, params *GlobalChangesParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v1/global/changes"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Since != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "since", *params.Since, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.AfterId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "after_id", *params.AfterId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.List != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "list", *params.List, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Kind != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "kind", *params.Kind, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Baseline != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "baseline", *params.Baseline, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGlobalListsRequest constructs an http.Request for the GlobalLists method
+func NewGlobalListsRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v1/global/lists"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewHistoryRequest constructs an http.Request for the History method
 func NewHistoryRequest(server string, params *HistoryParams) (*http.Request, error) {
 	var err error
@@ -9199,6 +9701,46 @@ func NewHistoryRequest(server string, params *HistoryParams) (*http.Request, err
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewKybCheckRequest calls the generic KybCheck builder with application/json body
+func NewKybCheckRequest(server string, body KybCheckJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewKybCheckRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewKybCheckRequestWithBody constructs an http.Request for the KybCheck method, with any body, and a specified content type
+func NewKybCheckRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v1/kyb"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -9824,7 +10366,7 @@ func WithBaseURL(baseURL string) ClientOption {
 // ClientWithResponsesInterface is the interface specification for the client with responses above.
 type ClientWithResponsesInterface interface {
 
-	// RootWithResponse Product page redirect
+	// RootWithResponse API index (JSON); browsers are redirected to the product page
 	//
 	// The bare host redirects to the product page.
 	//
@@ -9858,7 +10400,7 @@ type ClientWithResponsesInterface interface {
 
 	// AsOfWithResponse Point-in-time screen with signed evidence
 	//
-	// Was the entity on any of these lists (or a derived owned/controlled record) on that date. One Ed25519-signed evidence record per hit. Recorded history starts 2026-11-15. Feed plans; not screening keys.
+	// Was the entity on any of these lists (or a derived owned/controlled record) on that date. One Ed25519-signed evidence record per hit. Recorded history starts 2026-11-15. Feed plans; not screening keys. One of name or record_id is required.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -9947,12 +10489,57 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with HEAD /v1/geofence/latest/{file} (the `GeofenceFileHead` operationId).
 	GeofenceFileHeadWithResponse(ctx context.Context, file GeofenceFileHeadParamsFile, params *GeofenceFileHeadParams, reqEditors ...RequestEditorFn) (*GeofenceFileHeadResp, error)
 
+	// GlobalAsOfWithResponse Was it on a global sanctions list on date D
+	//
+	// Point-in-time answer from the recorded global change log, one sealed evidence record per matched list entry (SHA-256 over canonical JSON, Ed25519 signature; key at /v1/evidence-key). Global Pro, feed SLA, platform and enterprise keys.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/global/as-of (the `GlobalAsOf` operationId).
+	GlobalAsOfWithResponse(ctx context.Context, params *GlobalAsOfParams, reqEditors ...RequestEditorFn) (*GlobalAsOfResp, error)
+
+	// GlobalChangesWithResponse Global change log
+	//
+	// Every addition, removal and amendment on the global sanctions lists since recording began (December 14, 2026), with the entry as it stood. Global Pro, feed SLA, platform and enterprise keys.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/global/changes (the `GlobalChanges` operationId).
+	GlobalChangesWithResponse(ctx context.Context, params *GlobalChangesParams, reqEditors ...RequestEditorFn) (*GlobalChangesResp, error)
+
+	// GlobalListsWithResponse Global lists covered
+	//
+	// Public: the global sanctions lists covered, entries per list and when each was last refreshed.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/global/lists (the `GlobalLists` operationId).
+	GlobalListsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GlobalListsResp, error)
+
 	// HistoryWithResponse Audit trail of one record
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/history (the `History` operationId).
 	HistoryWithResponse(ctx context.Context, params *HistoryParams, reqEditors ...RequestEditorFn) (*HistoryResp, error)
+
+	// KybCheckWithBodyWithResponse KYB check: a company, its owners and officers in one call
+	//
+	// Screens the company and every owner and officer against the OFAC SDN and non-SDN, UN Security Council, EU, UK, Canada and Australia sanctions lists and the US restricted lists, and applies the OFAC 50 Percent Rule (aggregated) and the EU and UK ownership-and-control tests (one owner at a time, more than 50 percent, or control) to the ownership we hold and to the shares you declare. Decision hit/review/clear with reasons. Up to 50 owners and officers. Global plan keys count 1 + owners + officers names; without a key, $2.00 per check in USDC over x402 (402 with PAYMENT-REQUIRED, retry with PAYMENT-SIGNATURE).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/kyb (the `KybCheck` operationId).
+	KybCheckWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*KybCheckResp, error)
+
+	// KybCheckWithResponse KYB check: a company, its owners and officers in one call
+	//
+	// Screens the company and every owner and officer against the OFAC SDN and non-SDN, UN Security Council, EU, UK, Canada and Australia sanctions lists and the US restricted lists, and applies the OFAC 50 Percent Rule (aggregated) and the EU and UK ownership-and-control tests (one owner at a time, more than 50 percent, or control) to the ownership we hold and to the shares you declare. Decision hit/review/clear with reasons. Up to 50 owners and officers. Global plan keys count 1 + owners + officers names; without a key, $2.00 per check in USDC over x402 (402 with PAYMENT-REQUIRED, retry with PAYMENT-SIGNATURE).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/kyb (the `KybCheck` operationId).
+	KybCheckWithResponse(ctx context.Context, body KybCheckJSONRequestBody, reqEditors ...RequestEditorFn) (*KybCheckResp, error)
 
 	// LatestFileWithResponse Download a premium file
 	//
@@ -9970,7 +10557,7 @@ type ClientWithResponsesInterface interface {
 
 	// ScreenWithResponse Screen one business
 	//
-	// Screens a business against DoD 1260H, Section 889, the FCC Covered List, UFLPA, BIOSECURE and OFAC as of a date, with owned or controlled affiliates (OFAC 50 Percent Rule, BIS Affiliates Rule), US entities under listed parties with identifiers, and a hit/review/clear decision. With a key: included in every plan. Without a key: x402 per-call payment, or preview=1 for a free sandbox answer.
+	// Screens a business against DoD 1260H, Section 889, the FCC Covered List, UFLPA, BIOSECURE and OFAC as of a date, with owned or controlled affiliates (OFAC 50 Percent Rule, BIS Affiliates Rule), US entities under listed parties with identifiers, and a hit/review/clear decision. With a key: included in every plan. Without a key: x402 per-call payment, or preview=1 for a free sandbox answer. Keys with the global plans (and x402 payments on /v1/screen) are screened against the OFAC SDN and non-SDN, UN, EU, UK, Canada and Australia sanctions lists too, with the OFAC, EU and UK ownership rules (fields global_entries per hit, ownership eu-50 and uk-50). Persons: pass dob and type=person to sharpen matches.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -9993,7 +10580,7 @@ type ClientWithResponsesInterface interface {
 
 	// ScreenBatchWithBodyWithResponse Batch screen (CSV or JSON)
 	//
-	// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans.
+	// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans. Keys with the global plans (and x402 payments on /v1/screen) are screened against the OFAC SDN and non-SDN, UN, EU, UK, Canada and Australia sanctions lists too, with the OFAC, EU and UK ownership rules (fields global_entries per hit, ownership eu-50 and uk-50). Persons: pass dob and type=person to sharpen matches.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10002,7 +10589,7 @@ type ClientWithResponsesInterface interface {
 
 	// ScreenBatchWithResponse Batch screen (CSV or JSON)
 	//
-	// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans.
+	// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans. Keys with the global plans (and x402 payments on /v1/screen) are screened against the OFAC SDN and non-SDN, UN, EU, UK, Canada and Australia sanctions lists too, with the OFAC, EU and UK ownership rules (fields global_entries per hit, ownership eu-50 and uk-50). Persons: pass dob and type=person to sharpen matches.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10056,16 +10643,30 @@ type ClientWithResponsesInterface interface {
 	BadgeVerifyWithResponse(ctx context.Context, token string, params *BadgeVerifyParams, reqEditors ...RequestEditorFn) (*BadgeVerifyResp, error)
 }
 
-// RootResp307Headers the declared response headers of an HTTP 307 response for Root
-type RootResp307Headers struct {
-	Location *string
-}
-
 type RootResp struct {
 	Body         []byte
 	HTTPResponse *http.Response
-	// Headers307 the parsed response headers for an HTTP 307 response
-	Headers307 *RootResp307Headers
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Api     *map[string]string `json:"api,omitempty"`
+		Auth    *string            `json:"auth,omitempty"`
+		Name    *string            `json:"name,omitempty"`
+		Openapi *string            `json:"openapi,omitempty"`
+		Pricing *string            `json:"pricing,omitempty"`
+		Trial   *string            `json:"trial,omitempty"`
+	}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RootResp) GetJSON200() *struct {
+	Api     *map[string]string `json:"api,omitempty"`
+	Auth    *string            `json:"auth,omitempty"`
+	Name    *string            `json:"name,omitempty"`
+	Openapi *string            `json:"openapi,omitempty"`
+	Pricing *string            `json:"pricing,omitempty"`
+	Trial   *string            `json:"trial,omitempty"`
+} {
+	return r.JSON200
 }
 
 // GetBody returns the raw response body bytes
@@ -10926,6 +11527,143 @@ func (r GeofenceFileHeadResp) ContentType() string {
 	return ""
 }
 
+type GlobalAsOfResp struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]any
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *map[string]any
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GlobalAsOfResp) GetJSON200() *map[string]any {
+	return r.JSON200
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GlobalAsOfResp) GetJSON403() *map[string]any {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r GlobalAsOfResp) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GlobalAsOfResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GlobalAsOfResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GlobalAsOfResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GlobalChangesResp struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]any
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *map[string]any
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GlobalChangesResp) GetJSON200() *map[string]any {
+	return r.JSON200
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GlobalChangesResp) GetJSON403() *map[string]any {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r GlobalChangesResp) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GlobalChangesResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GlobalChangesResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GlobalChangesResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GlobalListsResp struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]any
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GlobalListsResp) GetJSON200() *map[string]any {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GlobalListsResp) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GlobalListsResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GlobalListsResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GlobalListsResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // HistoryResp401Headers the declared response headers of an HTTP 401 response for History
 type HistoryResp401Headers struct {
 	WWWAuthenticate *string
@@ -10996,6 +11734,75 @@ func (r HistoryResp) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r HistoryResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type KybCheckResp struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]any
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *map[string]any
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *map[string]any
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *map[string]any
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *map[string]any
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r KybCheckResp) GetJSON200() *map[string]any {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r KybCheckResp) GetJSON400() *map[string]any {
+	return r.JSON400
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r KybCheckResp) GetJSON402() *map[string]any {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r KybCheckResp) GetJSON403() *map[string]any {
+	return r.JSON403
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r KybCheckResp) GetJSON429() *map[string]any {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r KybCheckResp) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r KybCheckResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r KybCheckResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r KybCheckResp) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -11743,7 +12550,7 @@ func (r BadgeVerifyResp) ContentType() string {
 	return ""
 }
 
-// RootWithResponse Product page redirect
+// RootWithResponse API index (JSON); browsers are redirected to the product page
 //
 // The bare host redirects to the product page.
 //
@@ -11801,7 +12608,7 @@ func (c *ClientWithResponses) AlertsWithResponse(ctx context.Context, params *Al
 
 // AsOfWithResponse Point-in-time screen with signed evidence
 //
-// Was the entity on any of these lists (or a derived owned/controlled record) on that date. One Ed25519-signed evidence record per hit. Recorded history starts 2026-11-15. Feed plans; not screening keys.
+// Was the entity on any of these lists (or a derived owned/controlled record) on that date. One Ed25519-signed evidence record per hit. Recorded history starts 2026-11-15. Feed plans; not screening keys. One of name or record_id is required.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -11956,6 +12763,51 @@ func (c *ClientWithResponses) GeofenceFileHeadWithResponse(ctx context.Context, 
 	return ParseGeofenceFileHeadResp(rsp)
 }
 
+// GlobalAsOfWithResponse Was it on a global sanctions list on date D
+//
+// Point-in-time answer from the recorded global change log, one sealed evidence record per matched list entry (SHA-256 over canonical JSON, Ed25519 signature; key at /v1/evidence-key). Global Pro, feed SLA, platform and enterprise keys.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/global/as-of (the `GlobalAsOf` operationId).
+func (c *ClientWithResponses) GlobalAsOfWithResponse(ctx context.Context, params *GlobalAsOfParams, reqEditors ...RequestEditorFn) (*GlobalAsOfResp, error) {
+	rsp, err := c.GlobalAsOf(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGlobalAsOfResp(rsp)
+}
+
+// GlobalChangesWithResponse Global change log
+//
+// Every addition, removal and amendment on the global sanctions lists since recording began (December 14, 2026), with the entry as it stood. Global Pro, feed SLA, platform and enterprise keys.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/global/changes (the `GlobalChanges` operationId).
+func (c *ClientWithResponses) GlobalChangesWithResponse(ctx context.Context, params *GlobalChangesParams, reqEditors ...RequestEditorFn) (*GlobalChangesResp, error) {
+	rsp, err := c.GlobalChanges(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGlobalChangesResp(rsp)
+}
+
+// GlobalListsWithResponse Global lists covered
+//
+// Public: the global sanctions lists covered, entries per list and when each was last refreshed.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/global/lists (the `GlobalLists` operationId).
+func (c *ClientWithResponses) GlobalListsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GlobalListsResp, error) {
+	rsp, err := c.GlobalLists(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGlobalListsResp(rsp)
+}
+
 // HistoryWithResponse Audit trail of one record
 //
 // Returns a wrapper object for the known response body format(s).
@@ -11967,6 +12819,36 @@ func (c *ClientWithResponses) HistoryWithResponse(ctx context.Context, params *H
 		return nil, err
 	}
 	return ParseHistoryResp(rsp)
+}
+
+// KybCheckWithBodyWithResponse KYB check: a company, its owners and officers in one call
+//
+// Screens the company and every owner and officer against the OFAC SDN and non-SDN, UN Security Council, EU, UK, Canada and Australia sanctions lists and the US restricted lists, and applies the OFAC 50 Percent Rule (aggregated) and the EU and UK ownership-and-control tests (one owner at a time, more than 50 percent, or control) to the ownership we hold and to the shares you declare. Decision hit/review/clear with reasons. Up to 50 owners and officers. Global plan keys count 1 + owners + officers names; without a key, $2.00 per check in USDC over x402 (402 with PAYMENT-REQUIRED, retry with PAYMENT-SIGNATURE).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/kyb (the `KybCheck` operationId).
+func (c *ClientWithResponses) KybCheckWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*KybCheckResp, error) {
+	rsp, err := c.KybCheckWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseKybCheckResp(rsp)
+}
+
+// KybCheckWithResponse KYB check: a company, its owners and officers in one call
+//
+// Screens the company and every owner and officer against the OFAC SDN and non-SDN, UN Security Council, EU, UK, Canada and Australia sanctions lists and the US restricted lists, and applies the OFAC 50 Percent Rule (aggregated) and the EU and UK ownership-and-control tests (one owner at a time, more than 50 percent, or control) to the ownership we hold and to the shares you declare. Decision hit/review/clear with reasons. Up to 50 owners and officers. Global plan keys count 1 + owners + officers names; without a key, $2.00 per check in USDC over x402 (402 with PAYMENT-REQUIRED, retry with PAYMENT-SIGNATURE).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/kyb (the `KybCheck` operationId).
+func (c *ClientWithResponses) KybCheckWithResponse(ctx context.Context, body KybCheckJSONRequestBody, reqEditors ...RequestEditorFn) (*KybCheckResp, error) {
+	rsp, err := c.KybCheck(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseKybCheckResp(rsp)
 }
 
 // LatestFileWithResponse Download a premium file
@@ -11997,7 +12879,7 @@ func (c *ClientWithResponses) LatestFileHeadWithResponse(ctx context.Context, fi
 
 // ScreenWithResponse Screen one business
 //
-// Screens a business against DoD 1260H, Section 889, the FCC Covered List, UFLPA, BIOSECURE and OFAC as of a date, with owned or controlled affiliates (OFAC 50 Percent Rule, BIS Affiliates Rule), US entities under listed parties with identifiers, and a hit/review/clear decision. With a key: included in every plan. Without a key: x402 per-call payment, or preview=1 for a free sandbox answer.
+// Screens a business against DoD 1260H, Section 889, the FCC Covered List, UFLPA, BIOSECURE and OFAC as of a date, with owned or controlled affiliates (OFAC 50 Percent Rule, BIS Affiliates Rule), US entities under listed parties with identifiers, and a hit/review/clear decision. With a key: included in every plan. Without a key: x402 per-call payment, or preview=1 for a free sandbox answer. Keys with the global plans (and x402 payments on /v1/screen) are screened against the OFAC SDN and non-SDN, UN, EU, UK, Canada and Australia sanctions lists too, with the OFAC, EU and UK ownership rules (fields global_entries per hit, ownership eu-50 and uk-50). Persons: pass dob and type=person to sharpen matches.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -12038,7 +12920,7 @@ func (c *ClientWithResponses) ScreenPostWithResponse(ctx context.Context, params
 
 // ScreenBatchWithBodyWithResponse Batch screen (CSV or JSON)
 //
-// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans.
+// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans. Keys with the global plans (and x402 payments on /v1/screen) are screened against the OFAC SDN and non-SDN, UN, EU, UK, Canada and Australia sanctions lists too, with the OFAC, EU and UK ownership rules (fields global_entries per hit, ownership eu-50 and uk-50). Persons: pass dob and type=person to sharpen matches.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -12053,7 +12935,7 @@ func (c *ClientWithResponses) ScreenBatchWithBodyWithResponse(ctx context.Contex
 
 // ScreenBatchWithResponse Batch screen (CSV or JSON)
 //
-// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans.
+// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans. Keys with the global plans (and x402 payments on /v1/screen) are screened against the OFAC SDN and non-SDN, UN, EU, UK, Canada and Australia sanctions lists too, with the OFAC, EU and UK ownership rules (fields global_entries per hit, ownership eu-50 and uk-50). Persons: pass dob and type=person to sharpen matches.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -12162,16 +13044,23 @@ func ParseRootResp(rsp *http.Response) (*RootResp, error) {
 	}
 
 	switch {
-	case rsp.StatusCode == 307:
-		var headers RootResp307Headers
-		if values := rsp.Header.Values("Location"); len(values) > 0 {
-			var value string
-			if err := runtime.BindStyledParameterWithOptions("simple", "Location", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			}
-			headers.Location = &value
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Api     *map[string]string `json:"api,omitempty"`
+			Auth    *string            `json:"auth,omitempty"`
+			Name    *string            `json:"name,omitempty"`
+			Openapi *string            `json:"openapi,omitempty"`
+			Pricing *string            `json:"pricing,omitempty"`
+			Trial   *string            `json:"trial,omitempty"`
 		}
-		response.Headers307 = &headers
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 307:
+		break // No content-type
+
 	}
 
 	return response, nil
@@ -12883,6 +13772,98 @@ func ParseGeofenceFileHeadResp(rsp *http.Response) (*GeofenceFileHeadResp, error
 	return response, nil
 }
 
+// ParseGlobalAsOfResp parses an HTTP response from a GlobalAsOfWithResponse call
+func ParseGlobalAsOfResp(rsp *http.Response) (*GlobalAsOfResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GlobalAsOfResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]any
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest map[string]any
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGlobalChangesResp parses an HTTP response from a GlobalChangesWithResponse call
+func ParseGlobalChangesResp(rsp *http.Response) (*GlobalChangesResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GlobalChangesResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]any
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest map[string]any
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGlobalListsResp parses an HTTP response from a GlobalListsWithResponse call
+func ParseGlobalListsResp(rsp *http.Response) (*GlobalListsResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GlobalListsResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]any
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseHistoryResp parses an HTTP response from a HistoryWithResponse call
 func ParseHistoryResp(rsp *http.Response) (*HistoryResp, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -12945,6 +13926,60 @@ func ParseHistoryResp(rsp *http.Response) (*HistoryResp, error) {
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers401 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseKybCheckResp parses an HTTP response from a KybCheckWithResponse call
+func ParseKybCheckResp(rsp *http.Response) (*KybCheckResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &KybCheckResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]any
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest map[string]any
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest map[string]any
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest map[string]any
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest map[string]any
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
 	}
 
 	return response, nil

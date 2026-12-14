@@ -1,5 +1,13 @@
 # Changelog
 
+
+## v0.4.0 - 2026-12-14
+
+- `feed`: global sanctions screening. `KybCheckWithResponse` (POST /v1/kyb) screens a company, its owners and
+  officers against the OFAC SDN and non-SDN, UN Security Council, EU, UK, Canada and Australia sanctions lists and
+  the US restricted lists, with the OFAC 50 Percent Rule and the EU and UK ownership-and-control tests.
+  `GlobalListsWithResponse`, `GlobalChangesWithResponse` and `GlobalAsOfWithResponse` (Global Pro).
+
 ## v0.3.0 (2026-12-14)
 
 - New package `spend`: typed client for AI Spend (spend.tensorust.com), generated from
