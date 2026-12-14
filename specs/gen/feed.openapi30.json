@@ -1,0 +1,4400 @@
+{
+  "components": {
+    "schemas": {
+      "Alert": {
+        "additionalProperties": true,
+        "properties": {
+          "alert_id": {
+            "type": "string"
+          },
+          "event": {
+            "additionalProperties": true,
+            "properties": {
+              "at": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "object"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "list": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "record_id": {
+                "type": "string"
+              },
+              "release": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "event_id": {
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "score": {
+            "format": "double",
+            "type": "number"
+          },
+          "watch": {
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "reference": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "why": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "alert_id",
+          "event_id",
+          "why",
+          "watch",
+          "event"
+        ],
+        "type": "object"
+      },
+      "AlertsResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/Alert"
+            },
+            "type": "array"
+          },
+          "cursor": {
+            "type": "integer"
+          },
+          "head": {
+            "type": "integer"
+          },
+          "next_cursor": {
+            "type": "integer"
+          },
+          "note": {
+            "type": "string"
+          },
+          "scanned": {
+            "type": "integer"
+          },
+          "watching": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cursor",
+          "next_cursor",
+          "alerts",
+          "watching"
+        ],
+        "type": "object"
+      },
+      "AsOfResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "access": {
+            "type": "string"
+          },
+          "any_on_list": {
+            "type": "boolean"
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "events": {
+            "type": "integer"
+          },
+          "history_starts": {
+            "type": "string"
+          },
+          "records_tracked": {
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceRecord"
+            },
+            "type": "array"
+          },
+          "snapshot_in_force": {
+            "$ref": "#/components/schemas/SnapshotInForce"
+          }
+        },
+        "required": [
+          "as_of",
+          "history_starts",
+          "any_on_list",
+          "results"
+        ],
+        "type": "object"
+      },
+      "AuthError": {
+        "additionalProperties": true,
+        "description": "401 and 403 answer of the keyed routes.",
+        "properties": {
+          "error": {
+            "description": "Why the key was refused and how to get one.",
+            "type": "string"
+          },
+          "free_feed": {
+            "description": "The free public release (no key needed).",
+            "format": "uri",
+            "type": "string"
+          },
+          "trial": {
+            "description": "Where to start a 14-day trial.",
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "BadgeRequest": {
+        "properties": {
+          "country": {
+            "description": "ISO 3166-1 alpha-2",
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 2,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "BadgeResponse": {
+        "properties": {
+          "badge_url": {
+            "format": "uri",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "clear",
+              "review",
+              "hit"
+            ],
+            "type": "string"
+          },
+          "html": {
+            "type": "string"
+          },
+          "markdown": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "release": {
+            "nullable": true,
+            "type": "string"
+          },
+          "screened_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "token": {
+            "description": "base64url(canonical JSON claim) + '.' + base64url(Ed25519 signature); verify with /v1/evidence-key",
+            "type": "string"
+          },
+          "verify_url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision",
+          "screened_at",
+          "token",
+          "badge_url",
+          "verify_url",
+          "markdown",
+          "html"
+        ],
+        "type": "object"
+      },
+      "BadgeVerification": {
+        "properties": {
+          "country": {
+            "nullable": true,
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "clear",
+              "review",
+              "hit"
+            ],
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "org": {
+            "type": "string"
+          },
+          "release": {
+            "nullable": true,
+            "type": "string"
+          },
+          "screened_at": {
+            "type": "string"
+          },
+          "v": {
+            "type": "integer"
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid"
+        ],
+        "type": "object"
+      },
+      "BatchRequest": {
+        "properties": {
+          "entities": {
+            "items": {
+              "properties": {
+                "country": {
+                  "maxLength": 2,
+                  "type": "string"
+                },
+                "name": {
+                  "maxLength": 200,
+                  "minLength": 2,
+                  "type": "string"
+                },
+                "reference": {
+                  "maxLength": 100,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "entities"
+        ],
+        "type": "object"
+      },
+      "BatchResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "access": {
+            "type": "string"
+          },
+          "release": {
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/MatchResult"
+            },
+            "type": "array"
+          },
+          "summary": {
+            "properties": {
+              "clear": {
+                "type": "integer"
+              },
+              "hit": {
+                "type": "integer"
+              },
+              "review": {
+                "type": "integer"
+              },
+              "rows": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "rows",
+              "hit",
+              "review",
+              "clear"
+            ],
+            "type": "object"
+          },
+          "threshold": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "summary",
+          "threshold",
+          "release",
+          "access",
+          "results"
+        ],
+        "type": "object"
+      },
+      "ChangeEvent": {
+        "additionalProperties": true,
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "detail": {
+            "description": "For changed: fields with before and after; the record as it stood; for notice: the Federal Register document.",
+            "type": "object"
+          },
+          "id": {
+            "description": "Event id (numeric string); use as after_id / cursor.",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "added",
+              "removed",
+              "changed",
+              "notice"
+            ],
+            "type": "string"
+          },
+          "list": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "record_id": {
+            "type": "string"
+          },
+          "record_key": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "kind",
+          "list",
+          "name"
+        ],
+        "type": "object"
+      },
+      "ChangesResponse": {
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeEvent"
+            },
+            "type": "array"
+          },
+          "next_after_id": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "count",
+          "next_after_id",
+          "events"
+        ],
+        "type": "object"
+      },
+      "CheckoutLink": {
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "offer": {
+            "enum": [
+              "screen_year",
+              "feed_month",
+              "feed_year",
+              "feed_sla_month",
+              "feed_sla_year",
+              "platform_month"
+            ],
+            "type": "string"
+          },
+          "url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "offer",
+          "label",
+          "channel"
+        ],
+        "type": "object"
+      },
+      "Decision": {
+        "enum": [
+          "hit",
+          "review",
+          "clear"
+        ],
+        "type": "string"
+      },
+      "Error": {
+        "additionalProperties": true,
+        "properties": {
+          "error": {
+            "description": "Human-readable reason.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "EvidenceKey": {
+        "additionalProperties": true,
+        "properties": {
+          "algorithm": {
+            "enum": [
+              "Ed25519"
+            ],
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "pem": {
+            "type": "string"
+          },
+          "spki_der_base64": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "algorithm",
+          "key_id",
+          "pem"
+        ],
+        "type": "object"
+      },
+      "EvidenceRecord": {
+        "additionalProperties": true,
+        "description": "Sealed point-in-time evidence record. Verify with the key from GET /v1/evidence-key: Ed25519 over the canonical JSON (keys sorted, no spaces) without evidence_sha256 and signature.",
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "derived": {
+            "type": "boolean"
+          },
+          "entry_as_of": {
+            "nullable": true,
+            "type": "object"
+          },
+          "evidence_sha256": {
+            "description": "SHA-256 of the canonical JSON of this record without evidence_sha256 and signature.",
+            "type": "string"
+          },
+          "government_listed_on": {
+            "nullable": true,
+            "type": "string"
+          },
+          "intervals": {
+            "items": {
+              "properties": {
+                "added_at": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "removed_at": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "issuer": {
+            "type": "string"
+          },
+          "list": {
+            "nullable": true,
+            "type": "string"
+          },
+          "match": {
+            "properties": {
+              "matched_name": {
+                "nullable": true,
+                "type": "string"
+              },
+              "reasons": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "score": {
+                "format": "double",
+                "nullable": true,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "observed": {
+            "nullable": true,
+            "properties": {
+              "added_at": {
+                "nullable": true,
+                "type": "string"
+              },
+              "added_in": {
+                "nullable": true,
+                "type": "string"
+              },
+              "present_since_first_release": {
+                "type": "boolean"
+              },
+              "removed_at": {
+                "nullable": true,
+                "type": "string"
+              },
+              "removed_in": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "on_list": {
+            "description": "null when the date is before recorded history",
+            "nullable": true,
+            "type": "boolean"
+          },
+          "question": {
+            "properties": {
+              "as_of": {
+                "type": "string"
+              },
+              "name": {
+                "nullable": true,
+                "type": "string"
+              },
+              "record_id": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "record_id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "record_key": {
+            "type": "string"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/Signature"
+          },
+          "snapshot": {
+            "nullable": true,
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "file_records": {
+                "nullable": true,
+                "type": "integer"
+              },
+              "file_sha256": {
+                "nullable": true,
+                "type": "string"
+              },
+              "manifest_sha256": {
+                "type": "string"
+              },
+              "published_at": {
+                "type": "string"
+              },
+              "release": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "question",
+          "record_key",
+          "on_list",
+          "answer",
+          "evidence_sha256",
+          "signature"
+        ],
+        "type": "object"
+      },
+      "ExposureEntity": {
+        "additionalProperties": true,
+        "properties": {
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "country": {
+            "nullable": true,
+            "type": "string"
+          },
+          "direct_owners": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "as_of": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "basis": {
+                  "type": "string"
+                },
+                "control": {
+                  "type": "boolean"
+                },
+                "owner": {
+                  "type": "string"
+                },
+                "owner_name": {
+                  "type": "string"
+                },
+                "pct": {
+                  "format": "double",
+                  "nullable": true,
+                  "type": "number"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "url": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "entity_id": {
+            "type": "string"
+          },
+          "lei": {
+            "nullable": true,
+            "type": "string"
+          },
+          "listed": {
+            "type": "boolean"
+          },
+          "lists": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ownership": {
+            "$ref": "#/components/schemas/Ownership"
+          },
+          "reach": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "aggregate_pct": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "path_text": {
+                  "type": "string"
+                },
+                "verdict": {
+                  "$ref": "#/components/schemas/OwnershipVerdict"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "relation": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id",
+          "name",
+          "lists",
+          "listed",
+          "ownership",
+          "direct_owners",
+          "reach"
+        ],
+        "type": "object"
+      },
+      "ExposureResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "entities": {
+            "items": {
+              "$ref": "#/components/schemas/ExposureEntity"
+            },
+            "type": "array"
+          },
+          "graph": {
+            "additionalProperties": true,
+            "properties": {
+              "covered": {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              "edges": {
+                "type": "integer"
+              },
+              "nodes": {
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "note": {
+            "type": "string"
+          },
+          "query": {
+            "properties": {
+              "entity_id": {
+                "nullable": true,
+                "type": "string"
+              },
+              "name": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "release": {
+            "type": "string"
+          },
+          "rule_status": {
+            "$ref": "#/components/schemas/RuleStatus"
+          }
+        },
+        "required": [
+          "query",
+          "release",
+          "entities"
+        ],
+        "type": "object"
+      },
+      "GeofenceError": {
+        "additionalProperties": true,
+        "properties": {
+          "buy": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "free": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "GeofenceInfo": {
+        "additionalProperties": true,
+        "properties": {
+          "auth": {
+            "type": "string"
+          },
+          "built_at": {
+            "nullable": true,
+            "type": "string"
+          },
+          "files": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "note": {
+            "type": "string"
+          },
+          "pricing": {
+            "type": "string"
+          },
+          "product": {
+            "type": "string"
+          },
+          "regions": {
+            "additionalProperties": {
+              "properties": {
+                "cidrs": {
+                  "type": "integer"
+                },
+                "ipv4": {
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
+            "nullable": true,
+            "type": "object"
+          },
+          "regions_covered": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "schedule": {
+            "type": "string"
+          },
+          "signature": {
+            "properties": {
+              "alg": {
+                "type": "string"
+              },
+              "manifest": {
+                "type": "string"
+              },
+              "public_key": {
+                "nullable": true,
+                "type": "string"
+              },
+              "sig": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "product",
+          "files",
+          "signature"
+        ],
+        "type": "object"
+      },
+      "HistoryResponse": {
+        "properties": {
+          "as_of": {
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeEvent"
+            },
+            "type": "array"
+          },
+          "history_starts": {
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "on_list_as_of": {
+            "nullable": true,
+            "type": "boolean"
+          },
+          "record_id": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "record_id",
+          "name",
+          "history_starts",
+          "events"
+        ],
+        "type": "object"
+      },
+      "LimitError": {
+        "additionalProperties": true,
+        "properties": {
+          "charged": {
+            "type": "boolean"
+          },
+          "code": {
+            "enum": [
+              "too_many_entities",
+              "too_many_rows"
+            ],
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "received": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "MatchHit": {
+        "additionalProperties": true,
+        "properties": {
+          "band": {
+            "description": "strong or possible",
+            "type": "string"
+          },
+          "country": {
+            "nullable": true,
+            "type": "string"
+          },
+          "entity_id": {
+            "type": "string"
+          },
+          "lei": {
+            "nullable": true,
+            "type": "string"
+          },
+          "list_names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "listed": {
+            "type": "boolean"
+          },
+          "listed_on": {
+            "nullable": true,
+            "type": "string"
+          },
+          "lists": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "matched_name": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ownership": {
+            "$ref": "#/components/schemas/Ownership"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "record_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "relation": {
+            "nullable": true,
+            "type": "string"
+          },
+          "score": {
+            "format": "double",
+            "type": "number"
+          },
+          "source_url": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id",
+          "name",
+          "score",
+          "band",
+          "listed",
+          "lists",
+          "ownership"
+        ],
+        "type": "object"
+      },
+      "MatchResult": {
+        "additionalProperties": true,
+        "description": "Scored alias and transliteration matching with ownership exposure.",
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/MatchHit"
+            },
+            "type": "array"
+          },
+          "query": {
+            "properties": {
+              "country": {
+                "nullable": true,
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "reference": {
+            "nullable": true,
+            "type": "string"
+          },
+          "why": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "query",
+          "decision",
+          "why",
+          "hits"
+        ],
+        "type": "object"
+      },
+      "Ownership": {
+        "additionalProperties": {
+          "$ref": "#/components/schemas/OwnershipRuleResult"
+        },
+        "description": "OFAC 50 Percent Rule, BIS Affiliates Rule and the any-list 50% screening signal, by rule id. Only rules that apply are present.",
+        "properties": {
+          "any-list-50": {
+            "$ref": "#/components/schemas/OwnershipRuleResult"
+          },
+          "bis-affiliates": {
+            "$ref": "#/components/schemas/OwnershipRuleResult"
+          },
+          "ofac-50": {
+            "$ref": "#/components/schemas/OwnershipRuleResult"
+          }
+        },
+        "type": "object"
+      },
+      "OwnershipRuleResult": {
+        "additionalProperties": true,
+        "properties": {
+          "aggregate_pct": {
+            "format": "double",
+            "type": "number"
+          },
+          "contributors": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "owner": {
+                  "type": "string"
+                },
+                "owner_name": {
+                  "type": "string"
+                },
+                "owner_verdict": {
+                  "$ref": "#/components/schemas/OwnershipVerdict"
+                },
+                "pct": {
+                  "format": "double",
+                  "nullable": true,
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "explanation": {
+            "type": "string"
+          },
+          "path": {
+            "items": {
+              "$ref": "#/components/schemas/OwnershipStep"
+            },
+            "type": "array"
+          },
+          "path_text": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/OwnershipVerdict"
+          }
+        },
+        "required": [
+          "verdict",
+          "aggregate_pct"
+        ],
+        "type": "object"
+      },
+      "OwnershipStep": {
+        "additionalProperties": true,
+        "properties": {
+          "as_of": {
+            "nullable": true,
+            "type": "string"
+          },
+          "basis": {
+            "type": "string"
+          },
+          "control": {
+            "type": "boolean"
+          },
+          "from": {
+            "type": "string"
+          },
+          "from_name": {
+            "type": "string"
+          },
+          "pct": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "source": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "to_name": {
+            "type": "string"
+          },
+          "url": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "OwnershipVerdict": {
+        "enum": [
+          "listed",
+          "covered",
+          "possibly",
+          "control_only",
+          "under_50",
+          "none"
+        ],
+        "type": "string"
+      },
+      "RuleStatus": {
+        "additionalProperties": true,
+        "description": "Current status of the OFAC 50 Percent Rule and the BIS Affiliates Rule, with Federal Register citations.",
+        "type": "object"
+      },
+      "ScreenEntity": {
+        "properties": {
+          "as_of": {
+            "description": "YYYY-MM-DD, default today (POST /v1/screen only).",
+            "format": "date",
+            "type": "string"
+          },
+          "country": {
+            "description": "ISO 3166-1 alpha-2 registration country (lowers the score of a mismatching hit).",
+            "maxLength": 2,
+            "type": "string"
+          },
+          "name": {
+            "description": "Legal or trading name.",
+            "maxLength": 200,
+            "minLength": 2,
+            "type": "string"
+          },
+          "reference": {
+            "description": "Your own id, echoed back.",
+            "maxLength": 100,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "ScreenRequest": {
+        "description": "One entity, or up to 25 in entities. preview=true answers the free sandbox preview.",
+        "oneOf": [
+          {
+            "properties": {
+              "entities": {
+                "items": {
+                  "$ref": "#/components/schemas/ScreenEntity"
+                },
+                "maxItems": 25,
+                "minItems": 1,
+                "type": "array"
+              },
+              "preview": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "entities"
+            ],
+            "type": "object"
+          },
+          {
+            "$ref": "#/components/schemas/ScreenEntity"
+          }
+        ]
+      },
+      "ScreenResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "access": {
+            "description": "The plan that answered (trial, feed, feed_sla, platform, enterprise, screen, api-enterprise), x402, or preview.",
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "paid": {
+            "description": "Present on x402-paid answers.",
+            "properties": {
+              "network": {
+                "type": "string"
+              },
+              "transaction": {
+                "type": "string"
+              },
+              "usd": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ScreenResult"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results",
+          "access"
+        ],
+        "type": "object"
+      },
+      "ScreenResult": {
+        "additionalProperties": true,
+        "properties": {
+          "access": {
+            "description": "full (key or payment) or preview",
+            "type": "string"
+          },
+          "affiliate_hits": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "entity": {
+            "nullable": true,
+            "type": "object"
+          },
+          "lists_checked": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "entities": {
+                  "type": "integer"
+                },
+                "fetched_at": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "matching": {
+            "description": "Scored matching with ownership exposure; a string notice in preview.",
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MatchResult"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "note": {
+            "nullable": true,
+            "type": "string"
+          },
+          "other_entity_matches": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "premium_release": {
+            "nullable": true,
+            "type": "string"
+          },
+          "premium_rows": {
+            "description": "Premium rows (identifiers, US entities under listed parties); a string notice in preview.",
+            "oneOf": [
+              {
+                "items": {
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "query": {
+            "additionalProperties": true,
+            "properties": {
+              "as_of": {
+                "nullable": true,
+                "type": "string"
+              },
+              "country": {
+                "nullable": true,
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "reference": {
+            "nullable": true,
+            "type": "string"
+          },
+          "restricted_list_hits": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "rule_flags": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "citation": {
+                  "type": "string"
+                },
+                "rule": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "why": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "sanctions_hits": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "decision",
+          "reasons",
+          "premium_rows"
+        ],
+        "type": "object"
+      },
+      "Signature": {
+        "additionalProperties": true,
+        "properties": {
+          "algorithm": {
+            "enum": [
+              "Ed25519"
+            ],
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "signed": {
+            "type": "string"
+          },
+          "value": {
+            "description": "base64 signature",
+            "type": "string"
+          }
+        },
+        "required": [
+          "algorithm",
+          "key_id",
+          "value"
+        ],
+        "type": "object"
+      },
+      "SnapshotInForce": {
+        "additionalProperties": true,
+        "properties": {
+          "manifest_sha256": {
+            "type": "string"
+          },
+          "published_at": {
+            "type": "string"
+          },
+          "release": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "StatusResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "checked_at": {
+            "type": "string"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "object"
+          },
+          "feed": {
+            "type": "string"
+          },
+          "files": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "free_release": {
+            "type": "string"
+          },
+          "free_release_published_at": {
+            "nullable": true,
+            "type": "string"
+          },
+          "lists": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "properties": {
+                "data_as_of": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "fetched_at": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "listed_records": {
+                  "type": "integer"
+                },
+                "premium_rows": {
+                  "type": "integer"
+                },
+                "records": {
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
+            "type": "object"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "pricing": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "feed",
+          "files",
+          "checked_at"
+        ],
+        "type": "object"
+      },
+      "WatchEntity": {
+        "additionalProperties": true,
+        "properties": {
+          "country": {
+            "nullable": true,
+            "type": "string"
+          },
+          "created": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "reference": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "WatchlistAddRequest": {
+        "oneOf": [
+          {
+            "properties": {
+              "entities": {
+                "items": {
+                  "properties": {
+                    "country": {
+                      "maxLength": 2,
+                      "type": "string"
+                    },
+                    "name": {
+                      "maxLength": 200,
+                      "minLength": 2,
+                      "type": "string"
+                    },
+                    "reference": {
+                      "maxLength": 100,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "entities"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "country": {
+                "type": "string"
+              },
+              "name": {
+                "maxLength": 200,
+                "minLength": 2,
+                "type": "string"
+              },
+              "reference": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "WatchlistAddResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "added": {
+            "type": "integer"
+          },
+          "baseline": {
+            "items": {
+              "properties": {
+                "decision": {
+                  "$ref": "#/components/schemas/Decision"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "reference": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "why": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "name",
+                "decision"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "duplicates": {
+            "type": "integer"
+          },
+          "next": {
+            "type": "string"
+          },
+          "release": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "added",
+          "duplicates",
+          "total",
+          "baseline"
+        ],
+        "type": "object"
+      },
+      "WatchlistRemoveResponse": {
+        "properties": {
+          "removed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "removed"
+        ],
+        "type": "object"
+      },
+      "WatchlistResponse": {
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "entities": {
+            "items": {
+              "$ref": "#/components/schemas/WatchEntity"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "entities"
+        ],
+        "type": "object"
+      },
+      "X402PaymentRequired": {
+        "additionalProperties": true,
+        "description": "x402 v2 payment challenge. The same challenge is base64 JSON in the PAYMENT-REQUIRED header.",
+        "properties": {
+          "accepts": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "amount": {
+                  "description": "Atomic units of the asset (USDC has 6 decimals).",
+                  "type": "string"
+                },
+                "asset": {
+                  "type": "string"
+                },
+                "extra": {
+                  "type": "object"
+                },
+                "maxTimeoutSeconds": {
+                  "type": "integer"
+                },
+                "network": {
+                  "type": "string"
+                },
+                "payTo": {
+                  "type": "string"
+                },
+                "scheme": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "error": {
+            "type": "string"
+          },
+          "extensions": {
+            "type": "object"
+          },
+          "resource": {
+            "additionalProperties": true,
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "mimeType": {
+                "type": "string"
+              },
+              "serviceName": {
+                "type": "string"
+              },
+              "tags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "x402Version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x402Version",
+          "accepts"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "apiKeyHeader": {
+        "in": "header",
+        "name": "X-API-Key",
+        "type": "apiKey"
+      },
+      "apiKeyQuery": {
+        "in": "query",
+        "name": "key",
+        "type": "apiKey"
+      },
+      "basicAuth": {
+        "description": "The key as the password (or as the user with an empty password).",
+        "scheme": "basic",
+        "type": "http"
+      },
+      "bearerAuth": {
+        "description": "Authorization: Bearer urp_\u003c32 characters\u003e (feed key) or a Tensorust API Enterprise key.",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "externalDocs": {
+    "description": "Plans and keys",
+    "url": "https://tensorust.com/restricted-parties?channel=openapi"
+  },
+  "info": {
+    "contact": {
+      "name": "Tensorust LLC",
+      "url": "https://tensorust.com/restricted-parties"
+    },
+    "description": "Screen businesses against DoD 1260H, Section 889, the FCC Covered List, UFLPA, BIOSECURE and OFAC, with owned or controlled affiliates and US entities under listed parties. Send your key as `Authorization: Bearer urp_...`, `X-API-Key`, HTTP Basic (key as password) or `?key=`. Get a key: https://tensorust.com/restricted-parties?channel=openapi . /v1/screen also accepts per-call x402 payment without a key.",
+    "summary": "Restricted-party screening, ownership exposure (OFAC 50% / BIS Affiliates Rule), point-in-time evidence, change feed and watchlist alerts.",
+    "termsOfService": "https://tensorust.com/restricted-parties",
+    "title": "Tensorust US Restricted Parties API",
+    "version": "2026-12-14"
+  },
+  "openapi": "3.0.3",
+  "paths": {
+    "/": {
+      "get": {
+        "description": "The bare host redirects to the product page.",
+        "operationId": "root",
+        "responses": {
+          "307": {
+            "description": "Redirect to https://tensorust.com/restricted-parties",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "summary": "Product page redirect",
+        "tags": [
+          "meta"
+        ]
+      }
+    },
+    "/badge/{token}.svg": {
+      "get": {
+        "operationId": "badgeSvg",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "SVG badge linking to the verify page"
+          },
+          "404": {
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Invalid token (grey 'invalid badge' SVG)"
+          }
+        },
+        "security": [
+          {}
+        ],
+        "summary": "Render a badge (SVG, public)",
+        "tags": [
+          "badges"
+        ]
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "openapi",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OpenAPI 3.1 document"
+          }
+        },
+        "security": [],
+        "summary": "This OpenAPI document",
+        "tags": [
+          "meta"
+        ]
+      }
+    },
+    "/v1/alerts": {
+      "get": {
+        "description": "List additions, removals and changes of a watched entity, new companies derived under it, and Federal Register public-inspection documents naming it, since the cursor. Keep next_cursor for the next call.",
+        "operationId": "alerts",
+        "parameters": [
+          {
+            "description": "next_cursor from the previous call (default 0).",
+            "example": "0",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "pattern": "^\\d+$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "1-2000 (default 500).",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 2000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad cursor."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "No key, a malformed key, or a revoked key.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Basic realm=\"Tensorust premium feed\"",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "Key expired, or the key's plan does not include this route (screening keys open /v1/screen, /v1/screen/batch and /v1/exposure only)."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Key check briefly unavailable; retry in a minute."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "basicAuth": []
+          },
+          {
+            "apiKeyQuery": []
+          }
+        ],
+        "summary": "New hits on the watchlist",
+        "tags": [
+          "monitoring"
+        ]
+      }
+    },
+    "/v1/as-of": {
+      "get": {
+        "description": "Was the entity on any of these lists (or a derived owned/controlled record) on that date. One Ed25519-signed evidence record per hit. Recorded history starts 2026-11-15. Feed plans; not screening keys.",
+        "operationId": "asOf",
+        "parameters": [
+          {
+            "description": "Business name. Pass name or record_id.",
+            "example": "Huawei Technologies",
+            "in": "query",
+            "name": "name",
+            "required": false,
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Stable record id from the feed files.",
+            "in": "query",
+            "name": "record_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "YYYY-MM-DD or an ISO time; default now. Not in the future.",
+            "example": "2026-12-01",
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Match threshold 0.80-1 (default 0.9).",
+            "in": "query",
+            "name": "threshold",
+            "required": false,
+            "schema": {
+              "default": 0.9,
+              "format": "double",
+              "maximum": 1,
+              "minimum": 0.8,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AsOfResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing name/record_id, or a bad or future date."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "No key, a malformed key, or a revoked key.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Basic realm=\"Tensorust premium feed\"",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "Key expired, or the key's plan does not include this route (screening keys open /v1/screen, /v1/screen/batch and /v1/exposure only)."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Key check briefly unavailable; retry in a minute."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "basicAuth": []
+          },
+          {
+            "apiKeyQuery": []
+          }
+        ],
+        "summary": "Point-in-time screen with signed evidence",
+        "tags": [
+          "screening"
+        ]
+      }
+    },
+    "/v1/badge": {
+      "get": {
+        "description": "Screen one business (counts as one screen) and issue a signed, embeddable 'screened by Tensorust' badge. The badge shows the decision and the screening date; issue a new one to show a newer screen. Evidence for a compliance review, not a determination.",
+        "operationId": "badgeIssue",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "country",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadgeResponse"
+                }
+              }
+            },
+            "description": "Signed badge issued"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "name missing or shorter than 2 characters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "No key, a malformed key, or a revoked key."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Key expired or not entitled."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Badge signing unavailable; nothing issued."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "basicAuth": []
+          },
+          {
+            "apiKeyQuery": []
+          }
+        ],
+        "summary": "Issue a screen badge",
+        "tags": [
+          "badges"
+        ]
+      },
+      "post": {
+        "description": "Screen one business (counts as one screen) and issue a signed, embeddable 'screened by Tensorust' badge. The badge shows the decision and the screening date; issue a new one to show a newer screen. Evidence for a compliance review, not a determination.",
+        "operationId": "badgeIssuePost",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BadgeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadgeResponse"
+                }
+              }
+            },
+            "description": "Signed badge issued"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "name missing or shorter than 2 characters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "No key, a malformed key, or a revoked key."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Key expired or not entitled."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Badge signing unavailable; nothing issued."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "basicAuth": []
+          },
+          {
+            "apiKeyQuery": []
+          }
+        ],
+        "summary": "Issue a screen badge (JSON body)",
+        "tags": [
+          "badges"
+        ]
+      }
+    },
+    "/v1/changes": {
+      "get": {
+        "description": "Every change between data releases (added, removed, changed with the fields that moved) and Federal Register public-inspection documents from agencies that keep these lists (kind notice). Feed plans.",
+        "operationId": "changes",
+        "parameters": [
+          {
+            "description": "ISO date or time.",
+            "example": "2026-12-01T00:00:00Z",
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Event id; returns events after it (use next_after_id).",
+            "in": "query",
+            "name": "after_id",
+            "required": false,
+            "schema": {
+              "pattern": "^\\d+$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by list.",
+            "in": "query",
+            "name": "list",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated: added,removed,changed,notice.",
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Max events (default 500).",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangesResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad since."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "No key, a malformed key, or a revoked key.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Basic realm=\"Tensorust premium feed\"",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "Key expired, or the key's plan does not include this route (screening keys open /v1/screen, /v1/screen/batch and /v1/exposure only)."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Key check briefly unavailable; retry in a minute."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "basicAuth": []
+          },
+          {
+            "apiKeyQuery": []
+          }
+        ],
+        "summary": "Change feed",
+        "tags": [
+          "feed"
+        ]
+      }
+    },
+    "/v1/checkout": {
+      "get": {
+        "description": "Redirects (303) to card checkout for a plan; the key is shown on the welcome page and emailed when paid. json=1 answers the URL instead.",
+        "operationId": "checkout",
+        "parameters": [
+          {
+            "description": "Plan (default screen_year).",
+            "in": "query",
+            "name": "offer",
+            "required": false,
+            "schema": {
+              "default": "screen_year",
+              "enum": [
+                "screen_year",
+                "feed_month",
+                "feed_year",
+                "feed_sla_month",
+                "feed_sla_year",
+                "platform_month"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Attribution tag, 2-30 of [a-z0-9-].",
+            "example": "openapi",
+            "in": "query",
+            "name": "channel",
+            "required": false,
+            "schema": {
+              "default": "api",
+              "pattern": "^[a-z0-9-]{2,30}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Prefills the checkout email.",
+            "in": "query",
+            "name": "email",
+            "required": false,
+            "schema": {
+              "format": "email",
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 answers JSON instead of redirecting.",
+            "in": "query",
+            "name": "json",
+            "required": false,
+            "schema": {
+              "enum": [
+                "1"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutLink"
+                }
+              }
+            },
+            "description": "Checkout URL (json=1)."
+          },
+          "303": {
+            "description": "Redirect to checkout.",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Too many checkout links from this address."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Card checkout closed or briefly unavailable."
+          }
+        },
+        "security": [],
+        "summary": "Card checkout link",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/v1/evidence-key": {
+      "get": {
+        "operationId": "evidenceKey",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceKey"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Signing key not configured."
+          }
+        },
+        "security": [],
+        "summary": "Public key for evidence signatures",
+        "tags": [
+          "screening"
+        ]
+      }
+    },
+    "/v1/exposure": {
+      "get": {
+        "description": "Whether the entity is covered under the OFAC 50 Percent Rule and the BIS Affiliates Rule through known ownership chains, with the aggregate share, each contributing owner, the path edge by edge, and the companies under it the same test covers. Evidence, not a legal determination.",
+        "operationId": "exposure",
+        "parameters": [
+          {
+            "description": "Business name (2+ characters). Pass name or entity_id.",
+            "example": "Huawei Technologies",
+            "in": "query",
+            "name": "name",
+            "required": false,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 2,
+              "type": "string"
+            }
+          },
+          {
+            "description": "entity_id from a screen or batch answer.",
+            "in": "query",
+            "name": "entity_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExposureResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Pass name (2+ characters) or entity_id."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "No key, a malformed key, or a revoked key.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Basic realm=\"Tensorust premium feed\"",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "Key expired, or the key's plan does not include this route."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Key check briefly unavailable; retry in a minute."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "basicAuth": []
+          },
+          {
+            "apiKeyQuery": []
+          }
+        ],
+        "summary": "Ownership exposure (OFAC 50% / BIS Affiliates Rule)",
+        "tags": [
+          "screening"
+        ]
+      }
+    },
+    "/v1/geofence": {
+      "get": {
+        "operationId": "geofence",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeofenceInfo"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [],
+        "summary": "Sanctioned-region IP feed: index",
+        "tags": [
+          "geofence"
+        ]
+      }
+    },
+    "/v1/geofence/latest/{file}": {
+      "get": {
+        "operationId": "geofenceFile",
+        "parameters": [
+          {
+            "description": "Region feed file. geofence-ed25519.pub needs no key.",
+            "in": "path",
+            "name": "file",
+            "required": true,
+            "schema": {
+              "enum": [
+                "manifest.json",
+                "manifest.json.sig",
+                "geofence-ed25519.pub",
+                "sources.json",
+                "country.json",
+                "crimea.ipv4.txt",
+                "dnr.ipv4.txt",
+                "lnr.ipv4.txt",
+                "dnr-ambiguous.ipv4.txt",
+                "iran.ipv4.txt",
+                "north-korea.ipv4.txt",
+                "cuba.ipv4.txt"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-None-Match",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The file. ETag is the SHA-256 of the body.",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Last-Modified": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeofenceError"
+                }
+              }
+            },
+            "description": "No key or invalid key.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeofenceError"
+                }
+              }
+            },
+            "description": "Expired key, or a key of another product (region feed keys are separate)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No such file, or not published yet."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Briefly unavailable."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "basicAuth": []
+          },
+          {
+            "apiKeyQuery": []
+          },
+          {}
+        ],
+        "summary": "Download a region feed file",
+        "tags": [
+          "geofence"
+        ]
+      },
+      "head": {
+        "operationId": "geofenceFileHead",
+        "parameters": [
+          {
+            "description": "Region feed file. geofence-ed25519.pub needs no key.",
+            "in": "path",
+            "name": "file",
+            "required": true,
+            "schema": {
+              "enum": [
+                "manifest.json",
+                "manifest.json.sig",
+                "geofence-ed25519.pub",
+                "sources.json",
+                "country.json",
+                "crimea.ipv4.txt",
+                "dnr.ipv4.txt",
+                "lnr.ipv4.txt",
+                "dnr-ambiguous.ipv4.txt",
+                "iran.ipv4.txt",
+                "north-korea.ipv4.txt",
+                "cuba.ipv4.txt"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-None-Match",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Headers only.",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Last-Modified": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeofenceError"
+                }
+              }
+            },
+            "description": "No key or invalid key.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeofenceError"
+                }
+              }
+            },
+            "description": "Expired key, or a key of another product (region feed keys are separate)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No such file, or not published yet."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Briefly unavailable."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "basicAuth": []
+          },
+          {
+            "apiKeyQuery": []
+          },
+          {}
+        ],
+        "summary": "Region feed file headers",
+        "tags": [
+          "geofence"
+        ]
+      }
+    },
+    "/v1/history": {
+      "get": {
+        "operationId": "history",
+        "parameters": [
+          {
+            "description": "Stable record id. Pass record_id or name.",
+            "in": "query",
+            "name": "record_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Name.",
+            "example": "BGI Group",
+            "in": "query",
+            "name": "name",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "YYYY-MM-DD or ISO time; adds on_list_as_of.",
+            "example": "2026-12-01",
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Pass record_id or name."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "No key, a malformed key, or a revoked key.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Basic realm=\"Tensorust premium feed\"",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "Key expired, or the key's plan does not include this route (screening keys open /v1/screen, /v1/screen/batch and /v1/exposure only)."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Key check briefly unavailable; retry in a minute."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "basicAuth": []
+          },
+          {
+            "apiKeyQuery": []
+          }
+        ],
+        "summary": "Audit trail of one record",
+        "tags": [
+          "feed"
+        ]
+      }
+    },
+    "/v1/latest/{file}": {
+      "get": {
+        "operationId": "latestFile",
+        "parameters": [
+          {
+            "description": "Premium file name.",
+            "in": "path",
+            "name": "file",
+            "required": true,
+            "schema": {
+              "enum": [
+                "us_dod_1260h.jsonl",
+                "us_far_889.jsonl",
+                "us_fcc_covered.jsonl",
+                "us_dhs_uflpa.jsonl",
+                "us_biosecure.jsonl",
+                "all.jsonl",
+                "all.csv",
+                "affiliates.jsonl",
+                "identifiers.csv",
+                "ownership.jsonl",
+                "crossref.csv",
+                "manifest.json",
+                "CHANGES.md"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-None-Match",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The file. ETag is the SHA-256 of the body.",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Free-Release": {
+                "description": "Data release the file was built from.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified (If-None-Match matched)."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "No key, a malformed key, or a revoked key.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Basic realm=\"Tensorust premium feed\"",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "Key expired, or the key's plan does not include this route (screening keys open /v1/screen, /v1/screen/batch and /v1/exposure only)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No such file, or not in this release."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Key check briefly unavailable; retry in a minute."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "basicAuth": []
+          },
+          {
+            "apiKeyQuery": []
+          }
+        ],
+        "summary": "Download a premium file",
+        "tags": [
+          "feed"
+        ]
+      },
+      "head": {
+        "operationId": "latestFileHead",
+        "parameters": [
+          {
+            "description": "Premium file name.",
+            "in": "path",
+            "name": "file",
+            "required": true,
+            "schema": {
+              "enum": [
+                "us_dod_1260h.jsonl",
+                "us_far_889.jsonl",
+                "us_fcc_covered.jsonl",
+                "us_dhs_uflpa.jsonl",
+                "us_biosecure.jsonl",
+                "all.jsonl",
+                "all.csv",
+                "affiliates.jsonl",
+                "identifiers.csv",
+                "ownership.jsonl",
+                "crossref.csv",
+                "manifest.json",
+                "CHANGES.md"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-None-Match",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Headers only.",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Free-Release": {
+                "description": "Data release the file was built from.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified (If-None-Match matched)."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "No key, a malformed key, or a revoked key.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Basic realm=\"Tensorust premium feed\"",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "Key expired, or the key's plan does not include this route (screening keys open /v1/screen, /v1/screen/batch and /v1/exposure only)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No such file, or not in this release."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Key check briefly unavailable; retry in a minute."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "basicAuth": []
+          },
+          {
+            "apiKeyQuery": []
+          }
+        ],
+        "summary": "Premium file headers (ETag)",
+        "tags": [
+          "feed"
+        ]
+      }
+    },
+    "/v1/screen": {
+      "get": {
+        "description": "Screens a business against DoD 1260H, Section 889, the FCC Covered List, UFLPA, BIOSECURE and OFAC as of a date, with owned or controlled affiliates (OFAC 50 Percent Rule, BIS Affiliates Rule), US entities under listed parties with identifiers, and a hit/review/clear decision. With a key: included in every plan. Without a key: x402 per-call payment, or preview=1 for a free sandbox answer.",
+        "operationId": "screen",
+        "parameters": [
+          {
+            "description": "Legal or trading name (2-200 characters).",
+            "example": "Huawei Technologies",
+            "in": "query",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 2,
+              "type": "string"
+            }
+          },
+          {
+            "description": "ISO 3166-1 alpha-2 country.",
+            "in": "query",
+            "name": "country",
+            "required": false,
+            "schema": {
+              "maxLength": 2,
+              "type": "string"
+            }
+          },
+          {
+            "description": "YYYY-MM-DD, default today.",
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Your own id, echoed back.",
+            "in": "query",
+            "name": "reference",
+            "required": false,
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 answers a free sandbox preview (ownership proofs summarized, no premium rows).",
+            "in": "query",
+            "name": "preview",
+            "required": false,
+            "schema": {
+              "enum": [
+                "1",
+                "true",
+                "yes"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "x402 payment payload (base64), for calls without a key. Answer the 402 challenge, then retry with this header.",
+            "in": "header",
+            "name": "PAYMENT-SIGNATURE",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScreenResponse"
+                }
+              }
+            },
+            "description": "Screen results.",
+            "headers": {
+              "PAYMENT-RESPONSE": {
+                "description": "x402 settlement receipt (paid calls only).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/LimitError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Missing or short name, or more than 25 entities. Never charged."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid or revoked key."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/X402PaymentRequired"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "No key: pay per business over x402 ($0.25 in USDC on Base), or get a key at https://tensorust.com/restricted-parties?channel=openapi. Also returned when a payment does not settle (nothing charged).",
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "base64 JSON x402 challenge",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Key expired or not valid for this route."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Key check briefly unavailable."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "basicAuth": []
+          },
+          {
+            "apiKeyQuery": []
+          },
+          {}
+        ],
+        "summary": "Screen one business",
+        "tags": [
+          "screening"
+        ]
+      },
+      "post": {
+        "operationId": "screenPost",
+        "parameters": [
+          {
+            "description": "1 answers a free sandbox preview (ownership proofs summarized, no premium rows).",
+            "in": "query",
+            "name": "preview",
+            "required": false,
+            "schema": {
+              "enum": [
+                "1",
+                "true",
+                "yes"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "x402 payment payload (base64), for calls without a key. Answer the 402 challenge, then retry with this header.",
+            "in": "header",
+            "name": "PAYMENT-SIGNATURE",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "entities": [
+                  {
+                    "country": "CN",
+                    "name": "Huawei Technologies",
+                    "reference": "v-1"
+                  }
+                ]
+              },
+              "schema": {
+                "$ref": "#/components/schemas/ScreenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScreenResponse"
+                }
+              }
+            },
+            "description": "Screen results.",
+            "headers": {
+              "PAYMENT-RESPONSE": {
+                "description": "x402 settlement receipt (paid calls only).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/LimitError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Missing or short name, or more than 25 entities. Never charged."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid or revoked key."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/X402PaymentRequired"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "No key: pay per business over x402 ($0.25 in USDC on Base), or get a key at https://tensorust.com/restricted-parties?channel=openapi. Also returned when a payment does not settle (nothing charged).",
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "base64 JSON x402 challenge",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Key expired or not valid for this route."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Key check briefly unavailable."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "basicAuth": []
+          },
+          {
+            "apiKeyQuery": []
+          },
+          {}
+        ],
+        "summary": "Screen up to 25 businesses",
+        "tags": [
+          "screening"
+        ]
+      }
+    },
+    "/v1/screen/batch": {
+      "post": {
+        "description": "Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans.",
+        "operationId": "screenBatch",
+        "parameters": [
+          {
+            "description": "Match threshold, 0.80-0.99 (default 0.88).",
+            "in": "query",
+            "name": "threshold",
+            "required": false,
+            "schema": {
+              "default": 0.88,
+              "format": "double",
+              "maximum": 0.99,
+              "minimum": 0.8,
+              "type": "number"
+            }
+          },
+          {
+            "description": "csv for a CSV answer (one row per entity).",
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "enum": [
+                "csv"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "entities": [
+                  {
+                    "name": "Huawei Technologies",
+                    "reference": "r1"
+                  },
+                  {
+                    "country": "CN",
+                    "name": "Hikvision"
+                  }
+                ]
+              },
+              "schema": {
+                "$ref": "#/components/schemas/BatchRequest"
+              }
+            },
+            "text/csv": {
+              "example": "name,reference,country\nZTE Corporation,r1,CN\n",
+              "schema": {
+                "description": "Header row with a name column (name, entity, company, legal_name or vendor), plus optional reference and country.",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponse"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "description": "Columns: reference,name,decision,best_match,score,band,listed,lists,ofac_50,bis_affiliates,any_list_50,ownership_path,reasons",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Batch results.",
+            "headers": {
+              "X-Free-Release": {
+                "description": "Data release (CSV answers).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/LimitError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "No usable rows, unreadable body, or too many rows."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "No key, a malformed key, or a revoked key.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Basic realm=\"Tensorust premium feed\"",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "Key expired, or the key's plan does not include this route."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Key check briefly unavailable; retry in a minute."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "basicAuth": []
+          },
+          {
+            "apiKeyQuery": []
+          }
+        ],
+        "summary": "Batch screen (CSV or JSON)",
+        "tags": [
+          "screening"
+        ]
+      }
+    },
+    "/v1/status": {
+      "get": {
+        "operationId": "status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusResponse"
+                }
+              }
+            },
+            "description": "Latest release could not be read (ok=false)."
+          }
+        },
+        "security": [],
+        "summary": "Feed freshness",
+        "tags": [
+          "meta"
+        ]
+      }
+    },
+    "/v1/watchlist": {
+      "delete": {
+        "operationId": "watchlistRemove",
+        "parameters": [
+          {
+            "description": "Comma-separated ids from GET /v1/watchlist.",
+            "example": "1,2",
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchlistRemoveResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Pass id."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "No key, a malformed key, or a revoked key.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Basic realm=\"Tensorust premium feed\"",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "Key expired, or the key's plan does not include this route (screening keys open /v1/screen, /v1/screen/batch and /v1/exposure only)."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Key check briefly unavailable; retry in a minute."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "basicAuth": []
+          },
+          {
+            "apiKeyQuery": []
+          }
+        ],
+        "summary": "Remove watched entities",
+        "tags": [
+          "monitoring"
+        ]
+      },
+      "get": {
+        "operationId": "watchlistList",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchlistResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "No key, a malformed key, or a revoked key.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Basic realm=\"Tensorust premium feed\"",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "Key expired, or the key's plan does not include this route (screening keys open /v1/screen, /v1/screen/batch and /v1/exposure only)."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Key check briefly unavailable; retry in a minute."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "basicAuth": []
+          },
+          {
+            "apiKeyQuery": []
+          }
+        ],
+        "summary": "List watched entities",
+        "tags": [
+          "monitoring"
+        ]
+      },
+      "post": {
+        "description": "Up to 1,000 per call, 10,000 per key. Returns each entity's baseline screen; then poll GET /v1/alerts.",
+        "operationId": "watchlistAdd",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "entities": [
+                  {
+                    "name": "Acme Widgets LLC",
+                    "reference": "v-77"
+                  }
+                ]
+              },
+              "schema": {
+                "$ref": "#/components/schemas/WatchlistAddRequest"
+              }
+            },
+            "text/csv": {
+              "schema": {
+                "description": "Header row with a name column, optional reference and country.",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchlistAddResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No usable entities, too many, or watchlist full."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "No key, a malformed key, or a revoked key.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Basic realm=\"Tensorust premium feed\"",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "Key expired, or the key's plan does not include this route (screening keys open /v1/screen, /v1/screen/batch and /v1/exposure only)."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Key check briefly unavailable; retry in a minute."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "basicAuth": []
+          },
+          {
+            "apiKeyQuery": []
+          }
+        ],
+        "summary": "Add entities to the watchlist",
+        "tags": [
+          "monitoring"
+        ]
+      }
+    },
+    "/verify/{token}": {
+      "get": {
+        "operationId": "badgeVerify",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "json for a machine-readable answer; HTML page otherwise",
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "enum": [
+                "json"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadgeVerification"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Signature verifies"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadgeVerification"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Signature does not verify or token unreadable"
+          }
+        },
+        "security": [
+          {}
+        ],
+        "summary": "Verify a badge (public)",
+        "tags": [
+          "badges"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyHeader": []
+    },
+    {
+      "basicAuth": []
+    },
+    {
+      "apiKeyQuery": []
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://feed.tensorust.com"
+    }
+  ],
+  "tags": [
+    {
+      "name": "screening"
+    },
+    {
+      "name": "monitoring"
+    },
+    {
+      "name": "feed"
+    },
+    {
+      "name": "geofence"
+    },
+    {
+      "name": "billing"
+    },
+    {
+      "name": "meta"
+    },
+    {
+      "description": "Embeddable, signed 'screened by Tensorust' badges",
+      "name": "badges"
+    }
+  ],
+  "x-tensorust-checkout": "https://tensorust.com/restricted-parties?channel=openapi"
+}

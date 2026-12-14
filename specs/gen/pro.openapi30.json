@@ -1,0 +1,4704 @@
+{
+  "components": {
+    "responses": {
+      "BadRequest": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "Invalid input."
+      },
+      "NotFound": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "Not found."
+      },
+      "PaymentRequired": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "The key's subscription is not active (past_due, canceled, ...): 'subscription is \u003cstatus\u003e: renew at ...'."
+      },
+      "PlanLimit": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "Plan limit reached ('plan limit: ...')."
+      },
+      "ServerError": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "Unexpected error ({\"error\": \"internal error\"})."
+      },
+      "TooLarge": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "Request body too large."
+      },
+      "Unauthorized": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "Missing, malformed, test-mode or unknown API key, or a key for another product."
+      }
+    },
+    "schemas": {
+      "ActionReport": {
+        "additionalProperties": false,
+        "properties": {
+          "agent": {
+            "type": "string"
+          },
+          "command": {
+            "description": "The command or tool name (command or tool is required).",
+            "type": "string"
+          },
+          "detail": {
+            "description": "First line of the error, for failures.",
+            "type": "string"
+          },
+          "exit_code": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "machine": {
+            "type": "string"
+          },
+          "member": {
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "worked",
+              "success",
+              "ok",
+              "failed",
+              "failure",
+              "error"
+            ],
+            "type": "string"
+          },
+          "repo": {
+            "type": "string"
+          },
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "tool": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ActionsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/ActionReport"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "actions"
+        ],
+        "type": "object"
+      },
+      "AttestResult": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ReleaseReport"
+          },
+          {
+            "properties": {
+              "idempotent": {
+                "description": "true when the same SBOM was already attested for this release.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "idempotent"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Before": {
+        "additionalProperties": false,
+        "properties": {
+          "advice": {
+            "type": "string"
+          },
+          "history": {
+            "$ref": "#/components/schemas/OperationHistory"
+          },
+          "operation": {
+            "description": "Normalized operation fingerprint.",
+            "type": "string"
+          },
+          "procedures": {
+            "items": {
+              "$ref": "#/components/schemas/Procedure"
+            },
+            "type": "array"
+          },
+          "repo": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation",
+          "repo",
+          "advice",
+          "history",
+          "procedures"
+        ],
+        "type": "object"
+      },
+      "BudgetCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "caps": {
+            "items": {
+              "$ref": "#/components/schemas/CapStatus"
+            },
+            "type": "array"
+          },
+          "remaining_usd": {
+            "description": "Smallest remaining amount across governing caps; null when uncapped.",
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "uncapped": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "scope",
+          "remaining_usd",
+          "uncapped",
+          "caps"
+        ],
+        "type": "object"
+      },
+      "BudgetConfig": {
+        "additionalProperties": false,
+        "properties": {
+          "caps": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Cap"
+            },
+            "description": "Keyed by scope: '*', a path like 'research/agent-7', or 'users/*' (one cap per child).",
+            "type": "object"
+          },
+          "webhooks": {
+            "$ref": "#/components/schemas/Webhooks"
+          }
+        },
+        "required": [
+          "caps",
+          "webhooks"
+        ],
+        "type": "object"
+      },
+      "BudgetConfigUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "caps": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CapInput"
+            },
+            "type": "object"
+          },
+          "webhooks": {
+            "description": "Replaces the webhook list.",
+            "items": {
+              "format": "uri",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "BudgetConfigView": {
+        "additionalProperties": false,
+        "properties": {
+          "caps": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Cap"
+            },
+            "type": "object"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "plan": {
+            "enum": [
+              "free",
+              "pro",
+              "team",
+              "business"
+            ],
+            "type": "string"
+          },
+          "webhooks": {
+            "$ref": "#/components/schemas/Webhooks"
+          }
+        },
+        "required": [
+          "plan",
+          "limits",
+          "caps",
+          "webhooks"
+        ],
+        "type": "object"
+      },
+      "BudgetUsage": {
+        "additionalProperties": false,
+        "properties": {
+          "caps": {
+            "items": {
+              "$ref": "#/components/schemas/CapUsage"
+            },
+            "type": "array"
+          },
+          "models": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "model": {
+                  "type": "string"
+                },
+                "spent_usd": {
+                  "format": "double",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "model",
+                "spent_usd"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "month": {
+            "pattern": "^\\d{4}-\\d{2}$",
+            "type": "string"
+          },
+          "open_leases": {
+            "type": "integer"
+          },
+          "scopes": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "calls": {
+                  "type": "integer"
+                },
+                "scope": {
+                  "type": "string"
+                },
+                "spent_usd": {
+                  "format": "double",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "scope",
+                "spent_usd",
+                "calls"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "tags": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "spent_usd": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "tag": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "tag",
+                "spent_usd"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "month",
+          "caps",
+          "scopes",
+          "models",
+          "tags",
+          "open_leases"
+        ],
+        "type": "object"
+      },
+      "Cap": {
+        "additionalProperties": false,
+        "properties": {
+          "alert_at": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "period": {
+            "enum": [
+              "hour",
+              "day",
+              "week",
+              "month"
+            ],
+            "type": "string"
+          },
+          "usd": {
+            "format": "double",
+            "type": "number"
+          },
+          "usd_month": {
+            "description": "Same as usd when period is month (first API version).",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "usd",
+          "period",
+          "alert_at"
+        ],
+        "type": "object"
+      },
+      "CapInput": {
+        "nullable": true,
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "alert_at": {
+                "description": "Fractions of the cap; default [0.5, 0.8, 1].",
+                "items": {
+                  "exclusiveMinimum": true,
+                  "format": "double",
+                  "maximum": 2,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "period": {
+                "enum": [
+                  "hour",
+                  "day",
+                  "week",
+                  "month"
+                ],
+                "type": "string"
+              },
+              "usd": {
+                "format": "double",
+                "maximum": 10000000,
+                "minimum": 0,
+                "type": "number"
+              },
+              "usd_month": {
+                "format": "double",
+                "maximum": 10000000,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          {
+            "description": "Monthly cap in USD.",
+            "format": "double",
+            "maximum": 10000000,
+            "minimum": 0,
+            "type": "number"
+          }
+        ]
+      },
+      "CapStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "cap": {
+            "type": "string"
+          },
+          "cap_usd": {
+            "format": "double",
+            "type": "number"
+          },
+          "leased_usd": {
+            "format": "double",
+            "type": "number"
+          },
+          "period": {
+            "enum": [
+              "hour",
+              "day",
+              "week",
+              "month"
+            ],
+            "type": "string"
+          },
+          "remaining_usd": {
+            "format": "double",
+            "type": "number"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "spent_usd": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "cap",
+          "scope",
+          "period",
+          "cap_usd",
+          "spent_usd",
+          "leased_usd",
+          "remaining_usd"
+        ],
+        "type": "object"
+      },
+      "CapUsage": {
+        "additionalProperties": false,
+        "properties": {
+          "alert_at": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "alerts_sent": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "cap": {
+            "type": "string"
+          },
+          "cap_usd": {
+            "format": "double",
+            "type": "number"
+          },
+          "daily_run_rate_usd": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "days_to_cap": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "leased_usd": {
+            "format": "double",
+            "type": "number"
+          },
+          "period": {
+            "enum": [
+              "hour",
+              "day",
+              "week",
+              "month"
+            ],
+            "type": "string"
+          },
+          "projected_month_end_usd": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "remaining_usd": {
+            "format": "double",
+            "type": "number"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "spent_usd": {
+            "format": "double",
+            "type": "number"
+          },
+          "used_fraction": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "scope",
+          "cap",
+          "period",
+          "cap_usd",
+          "spent_usd",
+          "leased_usd",
+          "remaining_usd",
+          "used_fraction",
+          "projected_month_end_usd",
+          "daily_run_rate_usd",
+          "days_to_cap",
+          "alert_at",
+          "alerts_sent"
+        ],
+        "type": "object"
+      },
+      "Deleted": {
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "type": "object"
+      },
+      "Drift": {
+        "additionalProperties": false,
+        "properties": {
+          "added": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "license_changed": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "from": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "purl": {
+                  "type": "string"
+                },
+                "to": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "name",
+                "purl",
+                "from",
+                "to"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "new_copyleft": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "license": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "license"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "new_licenses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "previous": {
+            "nullable": true,
+            "type": "string"
+          },
+          "removed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "upgraded": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "from": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "purl": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "purl",
+                "from",
+                "to"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "previous",
+          "added",
+          "removed",
+          "upgraded",
+          "license_changed",
+          "new_licenses",
+          "new_copyleft"
+        ],
+        "type": "object"
+      },
+      "Error": {
+        "additionalProperties": false,
+        "description": "Every error the API returns has this shape, except 405 (method not supported on the path), which the platform answers with an empty body.",
+        "properties": {
+          "error": {
+            "description": "Human-readable reason.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "FailingOperation": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/OperationHistory"
+          },
+          {
+            "properties": {
+              "window_days": {
+                "type": "integer"
+              },
+              "window_failed": {
+                "type": "integer"
+              },
+              "window_runs": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "window_days",
+              "window_runs",
+              "window_failed"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "FailureAlert": {
+        "additionalProperties": false,
+        "properties": {
+          "example": {
+            "type": "string"
+          },
+          "failures": {
+            "type": "integer"
+          },
+          "last_error": {
+            "nullable": true,
+            "type": "string"
+          },
+          "machines": {
+            "type": "integer"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "rate": {
+            "format": "double",
+            "type": "number"
+          },
+          "repo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "repo",
+          "operation",
+          "example",
+          "failures",
+          "machines",
+          "rate",
+          "last_error"
+        ],
+        "type": "object"
+      },
+      "FailureModeNow": {
+        "additionalProperties": false,
+        "properties": {
+          "failures": {
+            "type": "integer"
+          },
+          "machines": {
+            "type": "integer"
+          },
+          "rate": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "failures",
+          "machines",
+          "rate"
+        ],
+        "type": "object"
+      },
+      "FinBars": {
+        "oneOf": [
+          {
+            "additionalProperties": {
+              "additionalProperties": false,
+              "properties": {
+                "c": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "h": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "l": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "o": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "t": {
+                  "items": {},
+                  "type": "array"
+                },
+                "v": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "t",
+                "c"
+              ],
+              "type": "object"
+            },
+            "description": "{symbol: {t, c, o?, h?, l?, v?}}",
+            "type": "object"
+          },
+          {
+            "description": "Long CSV with columns symbol, date, close (open, high, low, volume optional).",
+            "type": "string"
+          }
+        ]
+      },
+      "FinOp": {
+        "enum": [
+          "backtest",
+          "sweep",
+          "risk",
+          "signals",
+          "optimize"
+        ],
+        "type": "string"
+      },
+      "FinRunList": {
+        "additionalProperties": false,
+        "properties": {
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "plan": {
+            "enum": [
+              "free",
+              "pro",
+              "team",
+              "business"
+            ],
+            "type": "string"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/RunSummary"
+            },
+            "type": "array"
+          },
+          "runs_this_month": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "plan",
+          "limits",
+          "runs_this_month",
+          "runs"
+        ],
+        "type": "object"
+      },
+      "FinRunRequest": {
+        "additionalProperties": true,
+        "description": "Send data or data_url. backtest, sweep and signals need strategy; sweep needs grid; risk needs positions; optimize needs 2+ symbols.",
+        "properties": {
+          "benchmark": {
+            "description": "backtest: symbol to compare against.",
+            "type": "string"
+          },
+          "block": {
+            "default": 20,
+            "type": "integer"
+          },
+          "data": {
+            "$ref": "#/components/schemas/FinBars"
+          },
+          "data_url": {
+            "description": "https URL of bars JSON or CSV (use for bodies over 4 MB).",
+            "format": "uri",
+            "type": "string"
+          },
+          "factors": {
+            "description": "risk: factor symbols.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "grid": {
+            "additionalProperties": {
+              "items": {},
+              "type": "array"
+            },
+            "description": "sweep: {param: [values]}.",
+            "type": "object"
+          },
+          "horizon": {
+            "default": 1,
+            "type": "integer"
+          },
+          "levels": {
+            "description": "risk: VaR levels, default [0.95, 0.99].",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "lookback": {
+            "type": "integer"
+          },
+          "max_weight": {
+            "default": 1,
+            "format": "double",
+            "type": "number"
+          },
+          "method": {
+            "default": "hrp",
+            "enum": [
+              "hrp",
+              "risk_parity",
+              "min_variance",
+              "max_sharpe",
+              "equal"
+            ],
+            "type": "string"
+          },
+          "monte_carlo": {
+            "description": "backtest: number of block-bootstrap paths.",
+            "type": "integer"
+          },
+          "oos_fraction": {
+            "description": "sweep: hold out this fraction for out-of-sample validation.",
+            "format": "double",
+            "type": "number"
+          },
+          "periods_per_year": {
+            "default": 252,
+            "format": "double",
+            "type": "number"
+          },
+          "positions": {
+            "description": "risk: holdings by quantity or weight.",
+            "items": {
+              "properties": {
+                "quantity": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "symbol": {
+                  "type": "string"
+                },
+                "weight": {
+                  "format": "double",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "symbol"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "rank_by": {
+            "default": "sharpe",
+            "type": "string"
+          },
+          "risk_free": {
+            "default": 0,
+            "format": "double",
+            "type": "number"
+          },
+          "strategy": {
+            "$ref": "#/components/schemas/FinStrategy"
+          },
+          "symbols": {
+            "description": "optimize: universe (default: every symbol in data).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "top": {
+            "type": "integer"
+          },
+          "walk_forward": {
+            "description": "sweep: anchored walk-forward folds (2-12).",
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "folds": {
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "FinRunResult": {
+        "additionalProperties": true,
+        "description": "run_id and ms plus the op's result: backtest {portfolio, equity, by_symbol, benchmark?, monte_carlo?}; sweep {combinations, rank_by, best, results, validation?}; risk {var, ...}; optimize {method, weights, risk_contribution, ...}; signals {signals}.",
+        "properties": {
+          "bars": {
+            "type": "integer"
+          },
+          "ms": {
+            "type": "integer"
+          },
+          "run_id": {
+            "pattern": "^run_[0-9a-f]{18}$",
+            "type": "string"
+          },
+          "symbols": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "ms"
+        ],
+        "type": "object"
+      },
+      "FinStrategy": {
+        "additionalProperties": true,
+        "properties": {
+          "costs_bps": {
+            "default": 5,
+            "format": "double",
+            "type": "number"
+          },
+          "entry": {
+            "description": "Entry rule expression.",
+            "type": "string"
+          },
+          "exit": {
+            "description": "Exit rule expression.",
+            "type": "string"
+          },
+          "indicators": {
+            "description": "Named indicators used by the rules.",
+            "type": "object"
+          },
+          "params": {
+            "description": "Parameters substituted into rules and indicators; swept by grid.",
+            "type": "object"
+          },
+          "side": {
+            "default": "long",
+            "type": "string"
+          },
+          "weighting": {
+            "default": "universe",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry",
+          "exit"
+        ],
+        "type": "object"
+      },
+      "Finding": {
+        "additionalProperties": false,
+        "properties": {
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "component": {
+            "type": "string"
+          },
+          "epss": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "epss_percentile": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "fixed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "informational": {
+            "type": "boolean"
+          },
+          "kev": {
+            "type": "boolean"
+          },
+          "score": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "severity": {
+            "enum": [
+              "none",
+              "low",
+              "medium",
+              "high",
+              "critical",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "vex": {
+            "enum": [
+              "not_affected",
+              "fixed",
+              "false_positive",
+              "affected",
+              "under_investigation"
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "component",
+          "version",
+          "id",
+          "aliases",
+          "severity",
+          "score",
+          "fixed",
+          "informational",
+          "kev",
+          "epss",
+          "epss_percentile",
+          "vex",
+          "summary"
+        ],
+        "type": "object"
+      },
+      "HookAccepted": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted": {
+            "type": "boolean"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "worked",
+              "failed",
+              "unknown"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "accepted",
+          "operation",
+          "outcome"
+        ],
+        "type": "object"
+      },
+      "HookEvent": {
+        "additionalProperties": true,
+        "description": "A Claude Code PostToolUse hook payload. Reads, searches and web fetches are skipped (202 accepted=false).",
+        "properties": {
+          "agent": {
+            "type": "string"
+          },
+          "cwd": {
+            "type": "string"
+          },
+          "tool_input": {
+            "type": "object"
+          },
+          "tool_name": {
+            "type": "string"
+          },
+          "tool_response": {}
+        },
+        "type": "object"
+      },
+      "HookSkipped": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accepted",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "LeaseDenied": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_scope": {
+            "nullable": true,
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "granted_usd": {
+            "format": "double",
+            "type": "number"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "remaining_usd": {
+            "format": "double",
+            "type": "number"
+          },
+          "requested_usd": {
+            "format": "double",
+            "type": "number"
+          },
+          "scope": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "scope",
+          "granted_usd",
+          "requested_usd",
+          "binding_scope",
+          "remaining_usd",
+          "error"
+        ],
+        "type": "object"
+      },
+      "LeaseGranted": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_scope": {
+            "nullable": true,
+            "type": "string"
+          },
+          "expires": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "granted_usd": {
+            "format": "double",
+            "type": "number"
+          },
+          "lease": {
+            "pattern": "^ls_[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "requested_usd": {
+            "format": "double",
+            "type": "number"
+          },
+          "scope": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "lease",
+          "scope",
+          "granted_usd",
+          "requested_usd",
+          "binding_scope",
+          "expires"
+        ],
+        "type": "object"
+      },
+      "LeaseRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "min_usd": {
+            "description": "Smallest grant worth taking; default 0.000001.",
+            "format": "double",
+            "type": "number"
+          },
+          "scope": {
+            "default": "*",
+            "description": "'*' or up to 6 '/'-separated segments of letters, digits and . _ @ : + -",
+            "type": "string"
+          },
+          "ttl_seconds": {
+            "default": 900,
+            "description": "An unsettled lease is booked at its full amount when it expires.",
+            "maximum": 86400,
+            "minimum": 10,
+            "type": "integer"
+          },
+          "usd": {
+            "exclusiveMinimum": true,
+            "format": "double",
+            "maximum": 100000,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "usd"
+        ],
+        "type": "object"
+      },
+      "LedgerEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "advisories": {
+            "type": "integer"
+          },
+          "components": {
+            "type": "integer"
+          },
+          "hash": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "release": {
+            "type": "string"
+          },
+          "seq": {
+            "type": "integer"
+          },
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "release",
+          "seq",
+          "hash",
+          "time",
+          "components",
+          "advisories",
+          "passed"
+        ],
+        "type": "object"
+      },
+      "Limits": {
+        "additionalProperties": {
+          "format": "double",
+          "type": "number"
+        },
+        "description": "Plan limits for the key's product and plan (names depend on the product, e.g. projects, scopes, runs_month, machines).",
+        "type": "object"
+      },
+      "Me": {
+        "additionalProperties": false,
+        "properties": {
+          "current_period_end": {
+            "description": "Unix seconds.",
+            "nullable": true,
+            "type": "integer"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "plan": {
+            "enum": [
+              "free",
+              "pro",
+              "team",
+              "business"
+            ],
+            "type": "string"
+          },
+          "product": {
+            "enum": [
+              "sbom",
+              "budget",
+              "fin",
+              "scout"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "description": "Stripe subscription status; only active and trialing keys are accepted.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product",
+          "plan",
+          "status",
+          "limits",
+          "current_period_end"
+        ],
+        "type": "object"
+      },
+      "Monitor": {
+        "additionalProperties": false,
+        "properties": {
+          "created": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "data_url": {
+            "format": "uri",
+            "type": "string"
+          },
+          "last_error": {
+            "nullable": true,
+            "type": "string"
+          },
+          "last_fired": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "last_run": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "strategy": {
+            "$ref": "#/components/schemas/FinStrategy"
+          },
+          "webhooks": {
+            "$ref": "#/components/schemas/Webhooks"
+          }
+        },
+        "required": [
+          "name",
+          "data_url",
+          "strategy",
+          "webhooks",
+          "created",
+          "last_run",
+          "last_fired",
+          "last_error"
+        ],
+        "type": "object"
+      },
+      "MonitorInput": {
+        "additionalProperties": false,
+        "properties": {
+          "data_url": {
+            "format": "uri",
+            "type": "string"
+          },
+          "name": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+            "type": "string"
+          },
+          "strategy": {
+            "$ref": "#/components/schemas/FinStrategy"
+          },
+          "webhooks": {
+            "items": {
+              "format": "uri",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "data_url",
+          "strategy",
+          "webhooks"
+        ],
+        "type": "object"
+      },
+      "MonitorList": {
+        "additionalProperties": false,
+        "properties": {
+          "monitors": {
+            "items": {
+              "$ref": "#/components/schemas/Monitor"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "monitors"
+        ],
+        "type": "object"
+      },
+      "MonitorRunResult": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "nullable": true,
+            "type": "string"
+          },
+          "fired": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "entry",
+                    "exit"
+                  ],
+                  "type": "string"
+                },
+                "symbol": {
+                  "type": "string"
+                },
+                "time": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "symbol",
+                "kind",
+                "time"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "monitor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "monitor",
+          "error",
+          "fired"
+        ],
+        "type": "object"
+      },
+      "OperationHistory": {
+        "additionalProperties": true,
+        "properties": {
+          "agents": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "example": {
+            "type": "string"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "failure_mode_now": {
+            "$ref": "#/components/schemas/FailureModeNow"
+          },
+          "failure_rate": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "first": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "last": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "last_failure": {
+            "additionalProperties": false,
+            "nullable": true,
+            "properties": {
+              "detail": {
+                "nullable": true,
+                "type": "string"
+              },
+              "machine": {
+                "type": "string"
+              },
+              "member": {
+                "type": "string"
+              },
+              "time": {
+                "format": "date-time",
+                "type": "string"
+              }
+            },
+            "required": [
+              "time",
+              "machine",
+              "member",
+              "detail"
+            ],
+            "type": "object"
+          },
+          "last_success": {
+            "additionalProperties": false,
+            "nullable": true,
+            "properties": {
+              "machine": {
+                "type": "string"
+              },
+              "time": {
+                "format": "date-time",
+                "type": "string"
+              }
+            },
+            "required": [
+              "time",
+              "machine"
+            ],
+            "type": "object"
+          },
+          "machines": {
+            "type": "integer"
+          },
+          "machines_failing": {
+            "type": "integer"
+          },
+          "members": {
+            "type": "integer"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "recent": {
+            "items": {
+              "enum": [
+                "worked",
+                "failed",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "repo": {
+            "type": "string"
+          },
+          "runs": {
+            "type": "integer"
+          },
+          "unknown": {
+            "type": "integer"
+          },
+          "worked": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "repo",
+          "operation",
+          "kind",
+          "example",
+          "runs",
+          "worked",
+          "failed",
+          "unknown",
+          "failure_rate",
+          "machines",
+          "machines_failing",
+          "members",
+          "agents",
+          "first",
+          "last",
+          "last_failure",
+          "last_success",
+          "recent",
+          "failure_mode_now"
+        ],
+        "type": "object"
+      },
+      "Policy": {
+        "additionalProperties": false,
+        "description": "Release gate. Defaults: fail_on_severity high, fail_on_kev true, everything else off.",
+        "properties": {
+          "deny_licenses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "fail_on_kev": {
+            "type": "boolean"
+          },
+          "fail_on_new_components": {
+            "type": "boolean"
+          },
+          "fail_on_new_licenses": {
+            "type": "boolean"
+          },
+          "fail_on_severity": {
+            "enum": [
+              "off",
+              "none",
+              "low",
+              "medium",
+              "high",
+              "critical",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "fail_on_unlicensed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deny_licenses",
+          "fail_on_severity",
+          "fail_on_unlicensed",
+          "fail_on_new_licenses",
+          "fail_on_kev",
+          "fail_on_new_components"
+        ],
+        "type": "object"
+      },
+      "PolicyInput": {
+        "additionalProperties": false,
+        "description": "Any subset; omitted fields keep their current value.",
+        "properties": {
+          "deny_licenses": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
+          "fail_on_kev": {
+            "type": "boolean"
+          },
+          "fail_on_new_components": {
+            "type": "boolean"
+          },
+          "fail_on_new_licenses": {
+            "type": "boolean"
+          },
+          "fail_on_severity": {
+            "enum": [
+              "off",
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ],
+            "type": "string"
+          },
+          "fail_on_unlicensed": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "Procedure": {
+        "additionalProperties": false,
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "basis": {
+            "enum": [
+              "verified",
+              "association"
+            ],
+            "type": "string"
+          },
+          "created": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "evidence": {
+            "additionalProperties": false,
+            "nullable": true,
+            "properties": {
+              "failure_rate_with": {
+                "format": "double",
+                "type": "number"
+              },
+              "failure_rate_without": {
+                "format": "double",
+                "type": "number"
+              },
+              "note": {
+                "type": "string"
+              },
+              "trials": {
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "fp": {
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^pr_[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "machine": {
+            "nullable": true,
+            "type": "string"
+          },
+          "repo": {
+            "nullable": true,
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fp",
+          "repo",
+          "title",
+          "steps",
+          "basis",
+          "evidence",
+          "author",
+          "machine",
+          "created"
+        ],
+        "type": "object"
+      },
+      "ProcedureInput": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "default": "association",
+            "enum": [
+              "verified",
+              "association"
+            ],
+            "type": "string"
+          },
+          "command": {
+            "description": "The operation the procedure is for.",
+            "type": "string"
+          },
+          "evidence": {
+            "additionalProperties": false,
+            "description": "Required with trials \u003e 0 when basis is verified.",
+            "properties": {
+              "failure_rate_with": {
+                "format": "double",
+                "type": "number"
+              },
+              "failure_rate_without": {
+                "format": "double",
+                "type": "number"
+              },
+              "note": {
+                "maxLength": 300,
+                "type": "string"
+              },
+              "trials": {
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "machine": {
+            "type": "string"
+          },
+          "member": {
+            "type": "string"
+          },
+          "repo": {
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "maxLength": 300,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 120,
+            "type": "string"
+          }
+        },
+        "required": [
+          "command",
+          "steps"
+        ],
+        "type": "object"
+      },
+      "ProcedureList": {
+        "additionalProperties": false,
+        "properties": {
+          "procedures": {
+            "items": {
+              "$ref": "#/components/schemas/Procedure"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "procedures"
+        ],
+        "type": "object"
+      },
+      "ProjectList": {
+        "additionalProperties": false,
+        "properties": {
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "plan": {
+            "enum": [
+              "free",
+              "pro",
+              "team",
+              "business"
+            ],
+            "type": "string"
+          },
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectSummary"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "plan",
+          "limits",
+          "projects"
+        ],
+        "type": "object"
+      },
+      "ProjectMeta": {
+        "additionalProperties": false,
+        "properties": {
+          "alerts": {
+            "description": "Newest first, at most 200.",
+            "items": {
+              "$ref": "#/components/schemas/SbomAlert"
+            },
+            "type": "array"
+          },
+          "known": {
+            "description": "Advisory ids already reported for the latest release.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "last_scan": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "ledger": {
+            "description": "Append-only, hash-chained release ledger.",
+            "items": {
+              "$ref": "#/components/schemas/LedgerEntry"
+            },
+            "type": "array"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/Policy"
+          },
+          "project": {
+            "type": "string"
+          },
+          "vex": {
+            "items": {
+              "$ref": "#/components/schemas/VexStatement"
+            },
+            "type": "array"
+          },
+          "webhooks": {
+            "$ref": "#/components/schemas/Webhooks"
+          }
+        },
+        "required": [
+          "project",
+          "policy",
+          "webhooks",
+          "ledger",
+          "known",
+          "alerts",
+          "last_scan"
+        ],
+        "type": "object"
+      },
+      "ProjectSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "last_scan": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "latest": {
+            "$ref": "#/components/schemas/LedgerEntry"
+          },
+          "open_alerts": {
+            "type": "integer"
+          },
+          "project": {
+            "type": "string"
+          },
+          "releases": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project",
+          "releases",
+          "latest",
+          "open_alerts",
+          "last_scan"
+        ],
+        "type": "object"
+      },
+      "ProjectUpdate": {
+        "additionalProperties": true,
+        "description": "Policy fields may also be sent at the top level instead of under policy.",
+        "properties": {
+          "policy": {
+            "$ref": "#/components/schemas/PolicyInput"
+          },
+          "vex": {
+            "description": "Replaces the stored VEX statements.",
+            "items": {
+              "$ref": "#/components/schemas/VexStatement"
+            },
+            "maxItems": 5000,
+            "type": "array"
+          },
+          "webhooks": {
+            "items": {
+              "format": "uri",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "ProjectUpdateResult": {
+        "additionalProperties": false,
+        "properties": {
+          "policy": {
+            "$ref": "#/components/schemas/Policy"
+          },
+          "project": {
+            "type": "string"
+          },
+          "webhooks": {
+            "$ref": "#/components/schemas/Webhooks"
+          }
+        },
+        "required": [
+          "project",
+          "policy",
+          "webhooks"
+        ],
+        "type": "object"
+      },
+      "Receipt": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "$ref": "#/components/schemas/ReceiptBody"
+          },
+          "hash": {
+            "description": "sha256 hex of the canonical body (JSON, keys sorted, no whitespace).",
+            "type": "string"
+          },
+          "public_key": {
+            "description": "Ed25519 public key, base64.",
+            "type": "string"
+          },
+          "signature": {
+            "description": "Ed25519 signature of the canonical body, base64.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body",
+          "hash",
+          "signature",
+          "public_key"
+        ],
+        "type": "object"
+      },
+      "ReceiptBody": {
+        "additionalProperties": false,
+        "properties": {
+          "advisories": {
+            "type": "integer"
+          },
+          "components": {
+            "type": "integer"
+          },
+          "components_sha256": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string"
+          },
+          "issuer": {
+            "enum": [
+              "sbom.tensorust.com"
+            ],
+            "type": "string"
+          },
+          "policy_passed": {
+            "type": "boolean"
+          },
+          "prev": {
+            "nullable": true,
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "release": {
+            "type": "string"
+          },
+          "sbom_sha256": {
+            "type": "string"
+          },
+          "seq": {
+            "type": "integer"
+          },
+          "tenant": {
+            "type": "string"
+          },
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "v": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "v",
+          "issuer",
+          "tenant",
+          "project",
+          "release",
+          "seq",
+          "prev",
+          "sbom_sha256",
+          "format",
+          "components",
+          "components_sha256",
+          "advisories",
+          "policy_passed",
+          "time"
+        ],
+        "type": "object"
+      },
+      "RecordActionsResult": {
+        "additionalProperties": false,
+        "properties": {
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/FailureAlert"
+            },
+            "type": "array"
+          },
+          "recorded": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "recorded",
+          "alerts"
+        ],
+        "type": "object"
+      },
+      "RecordRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "calls": {
+            "default": 1,
+            "type": "integer"
+          },
+          "model": {
+            "maxLength": 80,
+            "type": "string"
+          },
+          "scope": {
+            "default": "*",
+            "type": "string"
+          },
+          "tags": {
+            "$ref": "#/components/schemas/Tags"
+          },
+          "usd": {
+            "format": "double",
+            "maximum": 100000,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "usd"
+        ],
+        "type": "object"
+      },
+      "RecordResult": {
+        "additionalProperties": false,
+        "properties": {
+          "booked_usd": {
+            "format": "double",
+            "type": "number"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "scope": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "scope",
+          "booked_usd"
+        ],
+        "type": "object"
+      },
+      "ReleaseReport": {
+        "additionalProperties": true,
+        "properties": {
+          "advisories": {
+            "additionalProperties": false,
+            "properties": {
+              "by_severity": {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              "informational": {
+                "type": "integer"
+              },
+              "kev": {
+                "type": "integer"
+              },
+              "suppressed_by_vex": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "total",
+              "informational",
+              "suppressed_by_vex",
+              "kev",
+              "by_severity"
+            ],
+            "type": "object"
+          },
+          "components": {
+            "type": "integer"
+          },
+          "drift": {
+            "$ref": "#/components/schemas/Drift"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            },
+            "type": "array"
+          },
+          "format": {
+            "enum": [
+              "cyclonedx",
+              "spdx"
+            ],
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "project": {
+            "type": "string"
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/Receipt"
+          },
+          "release": {
+            "type": "string"
+          },
+          "violations": {
+            "items": {
+              "$ref": "#/components/schemas/Violation"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "project",
+          "release",
+          "format",
+          "passed",
+          "components",
+          "advisories",
+          "findings",
+          "drift",
+          "violations",
+          "receipt"
+        ],
+        "type": "object"
+      },
+      "RescanResult": {
+        "additionalProperties": false,
+        "properties": {
+          "new": {
+            "items": {
+              "$ref": "#/components/schemas/SbomAlert"
+            },
+            "type": "array"
+          },
+          "project": {
+            "type": "string"
+          },
+          "scanned": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "project",
+          "scanned",
+          "new"
+        ],
+        "type": "object"
+      },
+      "RunSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "headline": {
+            "type": "object"
+          },
+          "id": {
+            "type": "string"
+          },
+          "ms": {
+            "type": "integer"
+          },
+          "op": {
+            "$ref": "#/components/schemas/FinOp"
+          },
+          "symbols": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "op",
+          "time",
+          "ms",
+          "symbols",
+          "headline"
+        ],
+        "type": "object"
+      },
+      "SbomAlert": {
+        "additionalProperties": false,
+        "properties": {
+          "advisory": {
+            "type": "string"
+          },
+          "component": {
+            "type": "string"
+          },
+          "epss": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "fixed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "kev": {
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "new_advisory"
+            ],
+            "type": "string"
+          },
+          "release": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "none",
+              "low",
+              "medium",
+              "high",
+              "critical",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "time",
+          "release",
+          "kind",
+          "advisory",
+          "severity",
+          "component",
+          "version",
+          "fixed"
+        ],
+        "type": "object"
+      },
+      "SbomBadge": {
+        "properties": {
+          "badge_url": {
+            "format": "uri",
+            "type": "string"
+          },
+          "html": {
+            "type": "string"
+          },
+          "markdown": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "verify_url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "badge_url",
+          "verify_url",
+          "markdown",
+          "html"
+        ],
+        "type": "object"
+      },
+      "SbomBadgeVerification": {
+        "properties": {
+          "advisories": {
+            "type": "integer"
+          },
+          "attested_at": {
+            "type": "string"
+          },
+          "components": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "policy_passed": {
+            "type": "boolean"
+          },
+          "project": {
+            "type": "string"
+          },
+          "receipt_hash": {
+            "type": "string"
+          },
+          "release": {
+            "type": "string"
+          },
+          "v": {
+            "type": "integer"
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid"
+        ],
+        "type": "object"
+      },
+      "ScoutActivity": {
+        "additionalProperties": false,
+        "properties": {
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "machines": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "actions_this_month": {
+                  "type": "integer"
+                },
+                "agent": {
+                  "type": "string"
+                },
+                "first": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "last_seen": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "machine": {
+                  "type": "string"
+                },
+                "member": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "machine",
+                "member",
+                "agent",
+                "first",
+                "last_seen",
+                "actions_this_month"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "plan": {
+            "enum": [
+              "free",
+              "pro",
+              "team",
+              "business"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan",
+          "limits",
+          "machines"
+        ],
+        "type": "object"
+      },
+      "ScoutConfig": {
+        "additionalProperties": false,
+        "properties": {
+          "webhooks": {
+            "$ref": "#/components/schemas/Webhooks"
+          }
+        },
+        "required": [
+          "webhooks"
+        ],
+        "type": "object"
+      },
+      "ScoutFailures": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "type": "integer"
+          },
+          "operations": {
+            "items": {
+              "$ref": "#/components/schemas/FailingOperation"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "days",
+          "operations"
+        ],
+        "type": "object"
+      },
+      "SettleRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "calls": {
+            "type": "integer"
+          },
+          "lease": {
+            "type": "string"
+          },
+          "model": {
+            "maxLength": 80,
+            "type": "string"
+          },
+          "spent_usd": {
+            "format": "double",
+            "minimum": 0,
+            "type": "number"
+          },
+          "tags": {
+            "$ref": "#/components/schemas/Tags"
+          }
+        },
+        "required": [
+          "lease",
+          "spent_usd"
+        ],
+        "type": "object"
+      },
+      "SettleResult": {
+        "additionalProperties": false,
+        "properties": {
+          "granted_usd": {
+            "format": "double",
+            "type": "number"
+          },
+          "lease": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "overrun_usd": {
+            "format": "double",
+            "type": "number"
+          },
+          "returned_usd": {
+            "format": "double",
+            "type": "number"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "spent_usd": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ok",
+          "lease",
+          "scope",
+          "granted_usd",
+          "spent_usd",
+          "returned_usd",
+          "overrun_usd"
+        ],
+        "type": "object"
+      },
+      "StoredRun": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/RunSummary"
+          },
+          {
+            "properties": {
+              "request": {
+                "type": "object"
+              },
+              "result": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "request",
+              "result"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Tags": {
+        "additionalProperties": {
+          "pattern": "^[A-Za-z0-9_.:@/-]{1,64}$",
+          "type": "string"
+        },
+        "maxProperties": 5,
+        "propertyNames": {
+          "pattern": "^[A-Za-z0-9_.-]{1,32}$"
+        },
+        "type": "object"
+      },
+      "VerifyKey": {
+        "additionalProperties": false,
+        "properties": {
+          "alg": {
+            "enum": [
+              "Ed25519"
+            ],
+            "type": "string"
+          },
+          "canonicalization": {
+            "type": "string"
+          },
+          "public_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "alg",
+          "public_key",
+          "canonicalization"
+        ],
+        "type": "object"
+      },
+      "VerifyRequest": {
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "receipt": {
+                "$ref": "#/components/schemas/Receipt"
+              }
+            },
+            "required": [
+              "receipt"
+            ],
+            "type": "object"
+          },
+          {
+            "$ref": "#/components/schemas/Receipt"
+          }
+        ],
+        "description": "A receipt, or {receipt}."
+      },
+      "VerifyResult": {
+        "additionalProperties": false,
+        "properties": {
+          "issuer": {
+            "enum": [
+              "sbom.tensorust.com"
+            ],
+            "type": "string"
+          },
+          "public_key": {
+            "type": "string"
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid",
+          "issuer",
+          "public_key"
+        ],
+        "type": "object"
+      },
+      "VexMergeResult": {
+        "additionalProperties": false,
+        "properties": {
+          "added": {
+            "type": "integer"
+          },
+          "project": {
+            "type": "string"
+          },
+          "statements": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project",
+          "added",
+          "statements"
+        ],
+        "type": "object"
+      },
+      "VexStatement": {
+        "additionalProperties": false,
+        "properties": {
+          "component": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "justification": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "not_affected",
+              "fixed",
+              "false_positive",
+              "affected",
+              "under_investigation"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "type": "object"
+      },
+      "Violation": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule",
+          "detail"
+        ],
+        "type": "object"
+      },
+      "Webhooks": {
+        "description": "Alert webhooks.",
+        "items": {
+          "description": "Public https URL (Slack and Discord incoming webhooks supported).",
+          "format": "uri",
+          "type": "string"
+        },
+        "type": "array"
+      }
+    },
+    "securitySchemes": {
+      "apiKeyHeader": {
+        "description": "The same key, in a header.",
+        "in": "header",
+        "name": "X-API-Key",
+        "type": "apiKey"
+      },
+      "bearerAuth": {
+        "description": "Product API key: sap_live_ (sbom), lbp_live_ (budget), fpp_live_ (fin) or cst_live_ (scout), followed by 40 base62 characters.",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Tensorust Pro APIs, served from one deployment on four hosts. Every path works on every host; use the product's own host.\n\n- **SBOM Attest Pro** (`sbom`, keys `sap_live_...`): continuous SBOM attestation for CI with a signed, hash-chained release ledger. Get a key: https://sbom.tensorust.com/api/checkout?product=sbom\u0026plan=pro\u0026channel=openapi\n- **llm-budget Pro** (`budget`, keys `lbp_live_...`): shared LLM spend caps with leases enforced before the call. Get a key: https://budget.tensorust.com/api/checkout?product=budget\u0026plan=pro\u0026channel=openapi\n- **fin-primitives Pro** (`fin`, keys `fpp_live_...`): hosted backtests, sweeps, risk, optimization and signal monitors on your data. Get a key: https://fin.tensorust.com/api/checkout?product=fin\u0026plan=pro\u0026channel=openapi\n- **CoreScout Team** (`scout`, keys `cst_live_...`): operational memory shared across a team's machines and AI agents. Get a key: https://scout.tensorust.com/api/checkout?product=scout\u0026plan=pro\u0026channel=openapi\n\nSend the key as `Authorization: Bearer \u003ckey\u003e` or `X-API-Key: \u003ckey\u003e`; a key only works for its own product. Errors are JSON `{\"error\": \"...\"}`; plan limits answer 403 with a message starting `plan limit:`.",
+    "title": "Tensorust Pro API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.0.3",
+  "paths": {
+    "/api/budget/check": {
+      "get": {
+        "operationId": "budgetCheck",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "*",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetCheck"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Remaining budget in every cap that governs a scope (reserves nothing)",
+        "tags": [
+          "budget"
+        ]
+      }
+    },
+    "/api/budget/config": {
+      "get": {
+        "operationId": "budgetGetConfig",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetConfigView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Caps, webhooks, plan and limits",
+        "tags": [
+          "budget"
+        ]
+      },
+      "put": {
+        "description": "Caps are merged by scope; send null to remove one.",
+        "operationId": "budgetUpdateConfig",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BudgetConfigUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetConfig"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/PlanLimit"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Set or remove caps and replace webhooks",
+        "tags": [
+          "budget"
+        ]
+      }
+    },
+    "/api/budget/lease": {
+      "post": {
+        "operationId": "budgetLease",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeaseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaseGranted"
+                }
+              }
+            },
+            "description": "Granted (possibly less than requested, never less than min_usd)."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/LeaseDenied"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Budget exhausted at binding_scope (LeaseDenied), or the subscription is not active (Error)."
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Reserve budget before an LLM call",
+        "tags": [
+          "budget"
+        ]
+      }
+    },
+    "/api/budget/record": {
+      "post": {
+        "operationId": "budgetRecord",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Book spend that had no lease",
+        "tags": [
+          "budget"
+        ]
+      }
+    },
+    "/api/budget/settle": {
+      "post": {
+        "operationId": "budgetSettle",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettleResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Settle a lease with the amount actually spent",
+        "tags": [
+          "budget"
+        ]
+      }
+    },
+    "/api/budget/usage": {
+      "get": {
+        "operationId": "budgetUsage",
+        "parameters": [
+          {
+            "description": "YYYY-MM (UTC); default the current month.",
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetUsage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Caps, spend by scope/model/tag, open leases and month-end forecasts",
+        "tags": [
+          "budget"
+        ]
+      }
+    },
+    "/api/fin/monitor": {
+      "delete": {
+        "operationId": "finDeleteMonitor",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Deleted"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Delete a monitor",
+        "tags": [
+          "fin"
+        ]
+      },
+      "get": {
+        "operationId": "finListMonitors",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitorList"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "List signal monitors",
+        "tags": [
+          "fin"
+        ]
+      },
+      "post": {
+        "operationId": "finRunMonitor",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitorRunResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Run one monitor now",
+        "tags": [
+          "fin"
+        ]
+      },
+      "put": {
+        "description": "Monitors also run daily after the US close and post new entry/exit signals to their webhooks.",
+        "operationId": "finPutMonitor",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MonitorInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Monitor"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/PlanLimit"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Create or replace a signal monitor",
+        "tags": [
+          "fin"
+        ]
+      }
+    },
+    "/api/fin/run": {
+      "get": {
+        "operationId": "finGetRun",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "pattern": "^run_[0-9a-f]{18}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "csv"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "CSV table; default the run's op.",
+            "in": "query",
+            "name": "part",
+            "required": false,
+            "schema": {
+              "enum": [
+                "equity",
+                "symbols",
+                "sweep",
+                "risk",
+                "optimize",
+                "signals"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoredRun"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The stored run."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "A stored run, as JSON or CSV",
+        "tags": [
+          "fin"
+        ]
+      },
+      "post": {
+        "description": "Counts one run against the monthly quota (refunded when the job is rejected). Body up to 4 MB; send data_url for larger data. Runs for up to 300 s.",
+        "operationId": "finRun",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "op",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/FinOp"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinRunResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/PlanLimit"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Compute failed (\"compute failed\")."
+          }
+        },
+        "summary": "Run a backtest, sweep, risk, signals or optimize job",
+        "tags": [
+          "fin"
+        ]
+      }
+    },
+    "/api/fin/runs": {
+      "get": {
+        "operationId": "finListRuns",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinRunList"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Run history (newest first) and this month's usage",
+        "tags": [
+          "fin"
+        ]
+      }
+    },
+    "/api/me": {
+      "get": {
+        "description": "Works on every host; the product is chosen by the key prefix (sap_, lbp_, fpp_, cst_).",
+        "operationId": "accountGetMe",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "The calling key's product, plan, status and limits",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/sbom/attest": {
+      "post": {
+        "operationId": "sbomAttest",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._@+/-]{0,119}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "release",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._@+/-]{0,119}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "CycloneDX or SPDX JSON document (up to 20 MB).",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttestResult"
+                }
+              }
+            },
+            "description": "Already attested with the same SBOM (idempotent: true)."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttestResult"
+                }
+              }
+            },
+            "description": "Attested: findings, drift, policy result and a signed ledger receipt."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/PlanLimit"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Release already attested with a different SBOM (releases are immutable)."
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The SBOM lists no components."
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Attest a release SBOM",
+        "tags": [
+          "sbom"
+        ]
+      }
+    },
+    "/api/sbom/badge": {
+      "get": {
+        "operationId": "sbomBadge",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._@+/-]{0,119}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "release",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._@+/-]{0,119}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SbomBadge"
+                }
+              }
+            },
+            "description": "Signed badge"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Issue an embeddable attestation badge for a stored release",
+        "tags": [
+          "sbom"
+        ]
+      }
+    },
+    "/api/sbom/badge/{token}": {
+      "get": {
+        "operationId": "sbomBadgeVerify",
+        "parameters": [
+          {
+            "description": "Badge token; append .svg for the image",
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "enum": [
+                "json"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SbomBadgeVerification"
+                }
+              },
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Valid badge"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SbomBadgeVerification"
+                }
+              },
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Invalid badge"
+          }
+        },
+        "security": [
+          {}
+        ],
+        "summary": "Render (token.svg) or verify (token, ?format=json) a badge; public",
+        "tags": [
+          "sbom"
+        ]
+      }
+    },
+    "/api/sbom/project": {
+      "get": {
+        "operationId": "sbomGetProject",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._@+/-]{0,119}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectMeta"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Project ledger, policy, VEX and alerts",
+        "tags": [
+          "sbom"
+        ]
+      },
+      "post": {
+        "operationId": "sbomProjectAction",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._@+/-]{0,119}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "action",
+            "required": true,
+            "schema": {
+              "enum": [
+                "rescan",
+                "vex"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "action=vex: a CycloneDX VEX (vulnerabilities[].analysis) or OpenVEX (statements[]) document, up to 5 MB. action=rescan: no body.",
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RescanResult"
+                    },
+                    {
+                      "$ref": "#/components/schemas/VexMergeResult"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "RescanResult for action=rescan, VexMergeResult for action=vex."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/PlanLimit"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Rescan the latest release now (action=rescan) or merge VEX statements (action=vex)",
+        "tags": [
+          "sbom"
+        ]
+      },
+      "put": {
+        "description": "Creates the project if it does not exist (counts toward the plan's project limit).",
+        "operationId": "sbomUpdateProject",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._@+/-]{0,119}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectUpdateResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/PlanLimit"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Set a project's policy, webhooks or VEX statements",
+        "tags": [
+          "sbom"
+        ]
+      }
+    },
+    "/api/sbom/projects": {
+      "get": {
+        "operationId": "sbomListProjects",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectList"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "List projects with their latest release",
+        "tags": [
+          "sbom"
+        ]
+      }
+    },
+    "/api/sbom/release": {
+      "get": {
+        "operationId": "sbomGetRelease",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._@+/-]{0,119}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "release",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._@+/-]{0,119}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseReport"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "The stored attestation report for a release",
+        "tags": [
+          "sbom"
+        ]
+      }
+    },
+    "/api/sbom/verify": {
+      "get": {
+        "operationId": "sbomGetVerifyKey",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyKey"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [],
+        "summary": "The receipt signing public key",
+        "tags": [
+          "sbom"
+        ]
+      },
+      "post": {
+        "description": "No key needed. valid is false for any receipt not signed by this service's key.",
+        "operationId": "sbomVerify",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        },
+        "security": [],
+        "summary": "Verify a release receipt's hash and signature",
+        "tags": [
+          "sbom"
+        ]
+      }
+    },
+    "/api/scout/actions": {
+      "post": {
+        "description": "Commands are fingerprinted and secrets redacted. alerts lists team failure modes that newly crossed the alert line.",
+        "operationId": "scoutRecordActions",
+        "parameters": [
+          {
+            "description": "Machine name (letters, digits, . _ @ + -; default unknown-machine).",
+            "in": "header",
+            "name": "X-Machine",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Team member name (default unknown).",
+            "in": "header",
+            "name": "X-Member",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordActionsResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/PlanLimit"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Record agent actions from any tool",
+        "tags": [
+          "scout"
+        ]
+      }
+    },
+    "/api/scout/activity": {
+      "get": {
+        "operationId": "scoutActivity",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoutActivity"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Machines, who runs them, last seen, actions this month",
+        "tags": [
+          "scout"
+        ]
+      }
+    },
+    "/api/scout/before": {
+      "get": {
+        "operationId": "scoutBefore",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "command",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "repo",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Before"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Team history and shared procedures for an operation, before running it",
+        "tags": [
+          "scout"
+        ]
+      }
+    },
+    "/api/scout/config": {
+      "get": {
+        "operationId": "scoutGetConfig",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoutConfig"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Alert webhooks",
+        "tags": [
+          "scout"
+        ]
+      },
+      "put": {
+        "operationId": "scoutUpdateConfig",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScoutConfig"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoutConfig"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/PlanLimit"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Replace alert webhooks",
+        "tags": [
+          "scout"
+        ]
+      }
+    },
+    "/api/scout/failures": {
+      "get": {
+        "operationId": "scoutFailures",
+        "parameters": [
+          {
+            "description": "Clamped to the plan's retention_days.",
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoutFailures"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Operations failing across the team",
+        "tags": [
+          "scout"
+        ]
+      }
+    },
+    "/api/scout/hook": {
+      "post": {
+        "operationId": "scoutHook",
+        "parameters": [
+          {
+            "description": "Machine name (letters, digits, . _ @ + -; default unknown-machine).",
+            "in": "header",
+            "name": "X-Machine",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Team member name (default unknown).",
+            "in": "header",
+            "name": "X-Member",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HookEvent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/HookAccepted"
+                    },
+                    {
+                      "$ref": "#/components/schemas/HookSkipped"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Answered at once; the action is recorded after the response."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Claude Code PostToolUse hook endpoint",
+        "tags": [
+          "scout"
+        ]
+      }
+    },
+    "/api/scout/procedures": {
+      "delete": {
+        "operationId": "scoutDeleteProcedure",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Deleted"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Delete a shared procedure",
+        "tags": [
+          "scout"
+        ]
+      },
+      "get": {
+        "operationId": "scoutListProcedures",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcedureList"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Shared procedures",
+        "tags": [
+          "scout"
+        ]
+      },
+      "put": {
+        "operationId": "scoutShareProcedure",
+        "parameters": [
+          {
+            "description": "Team member name (default unknown).",
+            "in": "header",
+            "name": "X-Member",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcedureInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Procedure"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/PlanLimit"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Share a procedure for an operation",
+        "tags": [
+          "scout"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyHeader": []
+    }
+  ],
+  "servers": [
+    {
+      "description": "SBOM Attest Pro",
+      "url": "https://sbom.tensorust.com"
+    },
+    {
+      "description": "llm-budget Pro",
+      "url": "https://budget.tensorust.com"
+    },
+    {
+      "description": "fin-primitives Pro",
+      "url": "https://fin.tensorust.com"
+    },
+    {
+      "description": "CoreScout Team",
+      "url": "https://scout.tensorust.com"
+    }
+  ],
+  "tags": [
+    {
+      "description": "SBOM Attest Pro",
+      "name": "sbom"
+    },
+    {
+      "description": "llm-budget Pro",
+      "name": "budget"
+    },
+    {
+      "description": "fin-primitives Pro",
+      "name": "fin"
+    },
+    {
+      "description": "CoreScout Team",
+      "name": "scout"
+    },
+    {
+      "description": "Key status",
+      "name": "account"
+    }
+  ]
+}

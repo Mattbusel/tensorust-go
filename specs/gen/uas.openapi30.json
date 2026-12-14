@@ -1,0 +1,2872 @@
+{
+  "components": {
+    "responses": {
+      "BadRequest": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "Invalid or empty input."
+      },
+      "Forbidden": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "The key's subscription is not active."
+      },
+      "ServerError": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "Unexpected error."
+      },
+      "Unauthorized": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "Missing, malformed or unknown API key."
+      }
+    },
+    "schemas": {
+      "Account": {
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "limits": {
+            "properties": {
+              "airspace_points": {
+                "type": "integer"
+              },
+              "history_days": {
+                "type": "integer"
+              },
+              "misb_bytes": {
+                "type": "integer"
+              },
+              "receivers_per_request": {
+                "type": "integer"
+              },
+              "rid_records": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "rid_records",
+              "airspace_points",
+              "misb_bytes",
+              "receivers_per_request",
+              "history_days"
+            ],
+            "type": "object"
+          },
+          "plan": {
+            "enum": [
+              "pro",
+              "fleet"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/Usage"
+          }
+        },
+        "required": [
+          "plan",
+          "title",
+          "status",
+          "usage",
+          "limits"
+        ],
+        "type": "object"
+      },
+      "AirspaceCheckRequest": {
+        "properties": {
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/AirspacePoint"
+            },
+            "maxItems": 20000,
+            "type": "array"
+          }
+        },
+        "required": [
+          "points"
+        ],
+        "type": "object"
+      },
+      "AirspaceHit": {
+        "properties": {
+          "code": {
+            "description": "e.g. prohibited_area, tfr_violation, controlled_airspace, facility_map_ceiling.",
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "feature_id": {
+            "type": "string"
+          },
+          "first_t_ms": {
+            "format": "double",
+            "type": "number"
+          },
+          "layer": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "points": {
+            "type": "integer"
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "advisory"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "layer",
+          "name",
+          "detail",
+          "points",
+          "feature_id"
+        ],
+        "type": "object"
+      },
+      "AirspacePoint": {
+        "properties": {
+          "alt_m": {
+            "description": "Altitude MSL, metres.",
+            "format": "double",
+            "type": "number"
+          },
+          "height_m": {
+            "description": "Height above ground, metres.",
+            "format": "double",
+            "type": "number"
+          },
+          "lat": {
+            "format": "double",
+            "type": "number"
+          },
+          "lon": {
+            "format": "double",
+            "type": "number"
+          },
+          "t_ms": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
+        ],
+        "type": "object"
+      },
+      "AirspaceResult": {
+        "properties": {
+          "checked_points": {
+            "type": "integer"
+          },
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/AirspaceHit"
+            },
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "hits",
+          "sources",
+          "errors",
+          "checked_points"
+        ],
+        "type": "object"
+      },
+      "AlertConfig": {
+        "properties": {
+          "destinations": {
+            "items": {
+              "$ref": "#/components/schemas/Destination"
+            },
+            "type": "array"
+          },
+          "signing_secret": {
+            "description": "Your secret for verifying generic webhooks: X-Tensorust-Signature: t=\u003cunix\u003e,v1=\u003chex HMAC-SHA256 of \"t.body\"\u003e. Empty until destinations are first set.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "destinations",
+          "signing_secret"
+        ],
+        "type": "object"
+      },
+      "AlertDelivery": {
+        "properties": {
+          "incident": {
+            "type": "string"
+          },
+          "status": {},
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "incident",
+          "status"
+        ],
+        "type": "object"
+      },
+      "AlertDestinations": {
+        "properties": {
+          "destinations": {
+            "items": {
+              "$ref": "#/components/schemas/Destination"
+            },
+            "maxItems": 20,
+            "type": "array"
+          }
+        },
+        "required": [
+          "destinations"
+        ],
+        "type": "object"
+      },
+      "AlertTestResult": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/AlertDelivery"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "type": "object"
+      },
+      "AnalyzedTrack": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TrackBase"
+          },
+          {
+            "properties": {
+              "airspace": {
+                "items": {
+                  "$ref": "#/components/schemas/AirspaceHit"
+                },
+                "type": "array"
+              },
+              "compliance": {
+                "$ref": "#/components/schemas/Compliance"
+              },
+              "point_count": {
+                "type": "integer"
+              },
+              "points": {
+                "description": "Only with include=points.",
+                "items": {
+                  "$ref": "#/components/schemas/FusedPoint"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "point_count",
+              "compliance",
+              "airspace"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Anomaly": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "object"
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ],
+            "type": "string"
+          },
+          "t_ms": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "detail"
+        ],
+        "type": "object"
+      },
+      "Compliance": {
+        "description": "Part 89 broadcast check: a technical reading of received broadcasts, not an FAA determination.",
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ComplianceCheck"
+            },
+            "type": "array"
+          },
+          "location_rate_hz": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "mode": {
+            "enum": [
+              "standard",
+              "broadcast_module",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "track_id": {
+            "type": "string"
+          },
+          "uas_id": {
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "pass",
+              "fail",
+              "insufficient_data"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "track_id",
+          "mode",
+          "verdict",
+          "location_rate_hz",
+          "checks"
+        ],
+        "type": "object"
+      },
+      "ComplianceCheck": {
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "result": {
+            "enum": [
+              "pass",
+              "fail",
+              "no_data"
+            ],
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "rule",
+          "result",
+          "detail"
+        ],
+        "type": "object"
+      },
+      "CotFeed": {
+        "properties": {
+          "events": {
+            "description": "Cursor-on-Target XML events (one per track position and per operator).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "flights": {
+            "type": "integer"
+          },
+          "now": {
+            "format": "double",
+            "type": "number"
+          },
+          "since": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "now",
+          "since",
+          "flights",
+          "events"
+        ],
+        "type": "object"
+      },
+      "Destination": {
+        "properties": {
+          "kind": {
+            "default": "generic",
+            "enum": [
+              "generic",
+              "slack",
+              "teams"
+            ],
+            "type": "string"
+          },
+          "kinds": {
+            "items": {
+              "enum": [
+                "zone_entry",
+                "zone_approach",
+                "airspace",
+                "spoof"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "min_severity": {
+            "enum": [
+              "critical",
+              "high",
+              "medium"
+            ],
+            "type": "string"
+          },
+          "url": {
+            "description": "https only.",
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "Error": {
+        "properties": {
+          "error": {
+            "description": "What went wrong, in one sentence.",
+            "type": "string"
+          },
+          "upgrade": {
+            "description": "Where to buy or upgrade a plan.",
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "Flight": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TrackBase"
+          },
+          {
+            "properties": {
+              "h_acc": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "points": {
+                "items": {
+                  "$ref": "#/components/schemas/FusedPoint"
+                },
+                "type": "array"
+              },
+              "v_acc": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "points"
+            ],
+            "type": "object"
+          }
+        ],
+        "description": "A stored flight for replay."
+      },
+      "FlightList": {
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "flights": {
+            "items": {
+              "$ref": "#/components/schemas/FlightSummary"
+            },
+            "maxItems": 1000,
+            "type": "array"
+          },
+          "retention_days": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "retention_days",
+          "count",
+          "flights"
+        ],
+        "type": "object"
+      },
+      "FlightSummary": {
+        "properties": {
+          "airspace": {
+            "description": "Airspace finding codes (advisories excluded).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "anomalies": {
+            "description": "Anomaly codes.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "first_ms": {
+            "format": "double",
+            "type": "number"
+          },
+          "flight_id": {
+            "type": "string"
+          },
+          "last_ms": {
+            "format": "double",
+            "type": "number"
+          },
+          "points": {
+            "type": "integer"
+          },
+          "risk": {
+            "format": "double",
+            "type": "number"
+          },
+          "stored": {
+            "format": "double",
+            "type": "number"
+          },
+          "track_id": {
+            "type": "string"
+          },
+          "uas_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "flight_id",
+          "track_id",
+          "first_ms",
+          "last_ms",
+          "points",
+          "risk",
+          "anomalies",
+          "airspace",
+          "stored"
+        ],
+        "type": "object"
+      },
+      "FusedPoint": {
+        "properties": {
+          "alt_geo": {
+            "format": "double",
+            "type": "number"
+          },
+          "dir": {
+            "format": "double",
+            "type": "number"
+          },
+          "heard_by": {
+            "items": {
+              "properties": {
+                "receiver": {
+                  "type": "string"
+                },
+                "rssi": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "tx": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "receiver"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "height": {
+            "format": "double",
+            "type": "number"
+          },
+          "height_type": {
+            "type": "string"
+          },
+          "lat": {
+            "format": "double",
+            "type": "number"
+          },
+          "lon": {
+            "format": "double",
+            "type": "number"
+          },
+          "speed": {
+            "format": "double",
+            "type": "number"
+          },
+          "t_ms": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "t_ms",
+          "lat",
+          "lon"
+        ],
+        "type": "object"
+      },
+      "GeoPoint": {
+        "properties": {
+          "h": {
+            "format": "double",
+            "type": "number"
+          },
+          "lat": {
+            "format": "double",
+            "type": "number"
+          },
+          "lon": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
+        ],
+        "type": "object"
+      },
+      "Health": {
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "service": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "service"
+        ],
+        "type": "object"
+      },
+      "Incident": {
+        "properties": {
+          "created": {
+            "format": "double",
+            "type": "number"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "flight_id": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "zone_entry",
+              "zone_approach",
+              "airspace",
+              "spoof"
+            ],
+            "type": "string"
+          },
+          "operator": {
+            "properties": {
+              "lat": {
+                "format": "double",
+                "type": "number"
+              },
+              "lon": {
+                "format": "double",
+                "type": "number"
+              },
+              "type": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "lat",
+              "lon"
+            ],
+            "type": "object"
+          },
+          "operator_id": {
+            "type": "string"
+          },
+          "position": {
+            "properties": {
+              "alt_m": {
+                "format": "double",
+                "type": "number"
+              },
+              "height_m": {
+                "format": "double",
+                "type": "number"
+              },
+              "lat": {
+                "format": "double",
+                "type": "number"
+              },
+              "lon": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "lat",
+              "lon"
+            ],
+            "type": "object"
+          },
+          "receivers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "risk": {
+            "format": "double",
+            "type": "number"
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "high",
+              "medium"
+            ],
+            "type": "string"
+          },
+          "t_ms": {
+            "format": "double",
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "track_id": {
+            "type": "string"
+          },
+          "uas_id": {
+            "type": "string"
+          },
+          "zone": {
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "site": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "severity",
+          "t_ms",
+          "track_id",
+          "flight_id",
+          "title",
+          "detail",
+          "risk",
+          "receivers",
+          "created"
+        ],
+        "type": "object"
+      },
+      "IncidentReport": {
+        "properties": {
+          "from": {
+            "format": "double",
+            "type": "number"
+          },
+          "incidents": {
+            "items": {
+              "$ref": "#/components/schemas/Incident"
+            },
+            "maxItems": 5000,
+            "type": "array"
+          },
+          "metrics": {
+            "properties": {
+              "by_kind": {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              "by_severity": {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              "distinct_uas": {
+                "type": "integer"
+              },
+              "flights": {
+                "type": "integer"
+              },
+              "incidents": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "incidents",
+              "distinct_uas",
+              "flights",
+              "by_kind",
+              "by_severity"
+            ],
+            "type": "object"
+          },
+          "to": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "metrics",
+          "incidents"
+        ],
+        "type": "object"
+      },
+      "MisbAnalysis": {
+        "properties": {
+          "eg0104_units": {
+            "type": "integer"
+          },
+          "errors": {
+            "type": "integer"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/MisbFinding"
+            },
+            "type": "array"
+          },
+          "klv_bytes": {
+            "type": "integer"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "other_units": {
+            "type": "integer"
+          },
+          "packets": {
+            "description": "Per-packet geometry, up to max_packets.",
+            "items": {
+              "$ref": "#/components/schemas/MisbPacket"
+            },
+            "type": "array"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "st0601_packets": {
+            "type": "integer"
+          },
+          "transport_stream": {
+            "description": "Input was MPEG-TS (KLV demuxed).",
+            "type": "boolean"
+          },
+          "ts_klv_units": {
+            "type": "integer"
+          },
+          "warnings": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "transport_stream",
+          "klv_bytes",
+          "st0601_packets",
+          "errors",
+          "warnings",
+          "passed",
+          "findings",
+          "packets"
+        ],
+        "type": "object"
+      },
+      "MisbFinding": {
+        "properties": {
+          "code": {
+            "description": "Stable check id, e.g. CHECKSUM, TIME-BACKWARDS.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "packet": {
+            "type": "integer"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning"
+            ],
+            "type": "string"
+          },
+          "tag": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "severity",
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "MisbPacket": {
+        "properties": {
+          "checksum_ok": {
+            "type": "boolean"
+          },
+          "corners": {
+            "items": {
+              "$ref": "#/components/schemas/GeoPoint"
+            },
+            "type": "array"
+          },
+          "footprint": {
+            "items": {
+              "$ref": "#/components/schemas/GeoPoint"
+            },
+            "type": "array"
+          },
+          "frame_center": {
+            "$ref": "#/components/schemas/GeoPoint"
+          },
+          "heading": {
+            "format": "double",
+            "type": "number"
+          },
+          "hfov": {
+            "format": "double",
+            "type": "number"
+          },
+          "i": {
+            "type": "integer"
+          },
+          "mission": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "sensor": {
+            "$ref": "#/components/schemas/GeoPoint"
+          },
+          "slant_range": {
+            "format": "double",
+            "type": "number"
+          },
+          "target": {
+            "$ref": "#/components/schemas/GeoPoint"
+          },
+          "time_us": {
+            "description": "Precision Time Stamp, microseconds since epoch.",
+            "type": "integer"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "i",
+          "offset",
+          "checksum_ok"
+        ],
+        "type": "object"
+      },
+      "MisbRepairJson": {
+        "properties": {
+          "klv_base64": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "log": {
+            "$ref": "#/components/schemas/MisbRepairLog"
+          }
+        },
+        "required": [
+          "log",
+          "klv_base64"
+        ],
+        "type": "object"
+      },
+      "MisbRepairLog": {
+        "properties": {
+          "actions": {
+            "items": {
+              "properties": {
+                "action": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "offset": {
+                  "type": "integer"
+                },
+                "packet": {
+                  "type": "integer"
+                },
+                "tag": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "packet",
+                "offset",
+                "action",
+                "detail"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "after": {
+            "properties": {
+              "errors": {
+                "type": "integer"
+              },
+              "passed": {
+                "type": "boolean"
+              },
+              "warnings": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "errors",
+              "warnings",
+              "passed"
+            ],
+            "type": "object"
+          },
+          "bytes_out": {
+            "type": "integer"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "packets_out": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "packets_out",
+          "bytes_out",
+          "actions",
+          "after"
+        ],
+        "type": "object"
+      },
+      "OperatorFix": {
+        "properties": {
+          "alt": {
+            "format": "double",
+            "type": "number"
+          },
+          "lat": {
+            "format": "double",
+            "type": "number"
+          },
+          "lon": {
+            "format": "double",
+            "type": "number"
+          },
+          "t_ms": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "t_ms",
+          "lat",
+          "lon"
+        ],
+        "type": "object"
+      },
+      "Receiver": {
+        "properties": {
+          "alt": {
+            "format": "double",
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lat": {
+            "format": "double",
+            "type": "number"
+          },
+          "lon": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "lat",
+          "lon"
+        ],
+        "type": "object"
+      },
+      "RidAnalysis": {
+        "properties": {
+          "airspace_errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "airspace_sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/AlertDelivery"
+            },
+            "type": "array"
+          },
+          "cot": {
+            "description": "CoT XML events, with include=cot.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "flights_saved": {
+            "type": "integer"
+          },
+          "geojson": {
+            "description": "With include=geojson.",
+            "properties": {
+              "features": {
+                "items": {
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "type": {
+                "enum": [
+                  "FeatureCollection"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "features"
+            ],
+            "type": "object"
+          },
+          "incidents": {
+            "items": {
+              "$ref": "#/components/schemas/Incident"
+            },
+            "type": "array"
+          },
+          "kml": {
+            "description": "With include=kml.",
+            "type": "string"
+          },
+          "summary": {
+            "properties": {
+              "airspace_hits": {
+                "type": "integer"
+              },
+              "compliance_fail": {
+                "type": "integer"
+              },
+              "flagged_tracks": {
+                "type": "integer"
+              },
+              "receivers": {
+                "type": "integer"
+              },
+              "records": {
+                "type": "integer"
+              },
+              "tracks": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "records",
+              "tracks",
+              "receivers",
+              "flagged_tracks",
+              "airspace_hits",
+              "compliance_fail"
+            ],
+            "type": "object"
+          },
+          "tracks": {
+            "items": {
+              "$ref": "#/components/schemas/AnalyzedTrack"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "summary",
+          "tracks"
+        ],
+        "type": "object"
+      },
+      "RidAnalyzeRequest": {
+        "properties": {
+          "options": {
+            "properties": {
+              "airspace": {
+                "default": true,
+                "description": "Check every track against live FAA airspace and TFRs.",
+                "type": "boolean"
+              },
+              "history": {
+                "default": true,
+                "description": "Store tracks as flights for /api/v1/flights.",
+                "type": "boolean"
+              },
+              "include": {
+                "items": {
+                  "enum": [
+                    "geojson",
+                    "kml",
+                    "cot",
+                    "points"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "max_speed_mps": {
+                "default": 60,
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "receivers": {
+            "items": {
+              "$ref": "#/components/schemas/Receiver"
+            },
+            "type": "array"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/RidRecord"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "records"
+        ],
+        "type": "object"
+      },
+      "RidRecord": {
+        "description": "One received Remote ID frame (ASTM F3411 messages merged). Units: metres, m/s, degrees.",
+        "properties": {
+          "alt_baro": {
+            "format": "double",
+            "type": "number"
+          },
+          "alt_geo": {
+            "format": "double",
+            "type": "number"
+          },
+          "counter": {
+            "type": "integer"
+          },
+          "dir": {
+            "format": "double",
+            "type": "number"
+          },
+          "h_acc": {
+            "description": "ASTM horizontal accuracy code.",
+            "type": "integer"
+          },
+          "height": {
+            "format": "double",
+            "type": "number"
+          },
+          "height_type": {
+            "type": "string"
+          },
+          "id_type": {
+            "type": "string"
+          },
+          "lat": {
+            "format": "double",
+            "type": "number"
+          },
+          "lon": {
+            "format": "double",
+            "type": "number"
+          },
+          "msgs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "op_alt": {
+            "format": "double",
+            "type": "number"
+          },
+          "op_lat": {
+            "format": "double",
+            "type": "number"
+          },
+          "op_loc_type": {
+            "description": "Takeoff, LiveGnss or Fixed.",
+            "type": "string"
+          },
+          "op_lon": {
+            "format": "double",
+            "type": "number"
+          },
+          "operator_id": {
+            "type": "string"
+          },
+          "receiver": {
+            "description": "Receiver id; records from several receivers are fused.",
+            "type": "string"
+          },
+          "rssi": {
+            "format": "double",
+            "type": "number"
+          },
+          "self_id": {
+            "type": "string"
+          },
+          "speed": {
+            "format": "double",
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "t_ms": {
+            "description": "Receive time, ms since epoch.",
+            "format": "double",
+            "type": "number"
+          },
+          "transport": {
+            "description": "bt4, bt5, wifi_beacon, wifi_nan, ...",
+            "type": "string"
+          },
+          "ts_acc": {
+            "type": "integer"
+          },
+          "tx": {
+            "description": "Transmitter address, e.g. ble:aa:bb:...",
+            "type": "string"
+          },
+          "ua_type": {
+            "type": "string"
+          },
+          "uas_id": {
+            "type": "string"
+          },
+          "v_acc": {
+            "description": "ASTM vertical accuracy code.",
+            "type": "integer"
+          },
+          "vspeed": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "t_ms"
+        ],
+        "type": "object"
+      },
+      "TrackBase": {
+        "properties": {
+          "anomalies": {
+            "items": {
+              "$ref": "#/components/schemas/Anomaly"
+            },
+            "type": "array"
+          },
+          "emergency_seen": {
+            "type": "boolean"
+          },
+          "first_ms": {
+            "format": "double",
+            "type": "number"
+          },
+          "id_type": {
+            "type": "string"
+          },
+          "last_ms": {
+            "format": "double",
+            "type": "number"
+          },
+          "msg_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "operator": {
+            "items": {
+              "$ref": "#/components/schemas/OperatorFix"
+            },
+            "type": "array"
+          },
+          "operator_id": {
+            "type": "string"
+          },
+          "receivers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "records": {
+            "type": "integer"
+          },
+          "risk": {
+            "description": "0-100; 25+ is flagged.",
+            "format": "double",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "self_id": {
+            "type": "string"
+          },
+          "track_id": {
+            "type": "string"
+          },
+          "transmitters": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "transports": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ua_type": {
+            "type": "string"
+          },
+          "uas_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "track_id",
+          "transmitters",
+          "receivers",
+          "transports",
+          "first_ms",
+          "last_ms",
+          "records",
+          "operator",
+          "msg_counts",
+          "emergency_seen",
+          "anomalies",
+          "risk"
+        ],
+        "type": "object"
+      },
+      "Usage": {
+        "description": "This calendar month (UTC).",
+        "properties": {
+          "airspace_points": {
+            "type": "integer"
+          },
+          "misb_bytes": {
+            "type": "integer"
+          },
+          "rid_records": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rid_records",
+          "airspace_points",
+          "misb_bytes"
+        ],
+        "type": "object"
+      },
+      "Zone": {
+        "description": "Give polygon or circle.",
+        "properties": {
+          "allow": {
+            "description": "UAS IDs allowed in the zone (your own drones).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "buffer_m": {
+            "description": "Also alert within this distance of the edge.",
+            "format": "double",
+            "type": "number"
+          },
+          "ceiling_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "circle": {
+            "properties": {
+              "lat": {
+                "format": "double",
+                "type": "number"
+              },
+              "lon": {
+                "format": "double",
+                "type": "number"
+              },
+              "radius_m": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "lat",
+              "lon",
+              "radius_m"
+            ],
+            "type": "object"
+          },
+          "floor_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "id": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "polygon": {
+            "description": "Ring of [lon, lat].",
+            "items": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "minItems": 3,
+            "type": "array"
+          },
+          "site": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "ZoneList": {
+        "properties": {
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/Zone"
+            },
+            "maxItems": 500,
+            "type": "array"
+          }
+        },
+        "required": [
+          "zones"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "apiKeyHeader": {
+        "in": "header",
+        "name": "X-API-Key",
+        "type": "apiKey"
+      },
+      "bearerAuth": {
+        "description": "Authorization: Bearer tuas_live_...",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "externalDocs": {
+    "description": "Docs",
+    "url": "https://uas.tensorust.com/docs"
+  },
+  "info": {
+    "contact": {
+      "name": "Tensorust",
+      "url": "https://uas.tensorust.com"
+    },
+    "description": "Drone Remote ID and MISB video metadata as a service: multi-receiver Remote ID fusion with spoofing and cloning detection, live FAA airspace and TFR checks, Part 89 broadcast checks, protected zones with signed alerts, flight history and replay, Cursor-on-Target for TAK, and MISB ST 0601 / STANAG 4609 conformance, telemetry-to-map and repair.\n\nEvery /api/v1 route needs an API key from an active subscription, sent as `Authorization: Bearer tuas_live_...` (or `X-API-Key`). Usage is metered per calendar month (see GET /api/v1/me). Get a key: https://uas.tensorust.com/api/checkout?plan=pro\u0026channel=openapi (plans: https://uas.tensorust.com/#pricing)",
+    "title": "Tensorust UAS Pro API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.0.3",
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": "Healthy"
+          }
+        },
+        "security": [],
+        "summary": "Service health",
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/api/v1/airspace/check": {
+      "post": {
+        "description": "Meter: airspace_points (one per point).",
+        "operationId": "airspaceCheck",
+        "parameters": [
+          {
+            "description": "json (default) or csv.",
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "csv"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AirspaceCheckRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirspaceResult"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Findings (JSON) or CSV (format=csv)."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "More than 20,000 points."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Monthly quota for this meter reached."
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          }
+        ],
+        "summary": "Check points against live FAA airspace, restrictions, facility maps and TFRs",
+        "tags": [
+          "Airspace"
+        ]
+      }
+    },
+    "/api/v1/alerts": {
+      "get": {
+        "operationId": "getAlertConfig",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertConfig"
+                }
+              }
+            },
+            "description": "Config"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          }
+        ],
+        "summary": "Alert destinations and your webhook signing secret",
+        "tags": [
+          "Incidents"
+        ]
+      },
+      "post": {
+        "operationId": "testAlerts",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertTestResult"
+                }
+              }
+            },
+            "description": "Delivery results"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          }
+        ],
+        "summary": "Send a test incident to every destination",
+        "tags": [
+          "Incidents"
+        ]
+      },
+      "put": {
+        "operationId": "setAlertDestinations",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertDestinations"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertConfig"
+                }
+              }
+            },
+            "description": "Config"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          }
+        ],
+        "summary": "Replace alert destinations (generic webhook, Slack, Teams)",
+        "tags": [
+          "Incidents"
+        ]
+      }
+    },
+    "/api/v1/feed/cot": {
+      "get": {
+        "operationId": "getCotFeed",
+        "parameters": [
+          {
+            "description": "Flights stored or updated after this (ms since epoch; default 10 minutes ago).",
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Minimum risk (0-100).",
+            "in": "query",
+            "name": "min_risk",
+            "required": false,
+            "schema": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          {
+            "description": "CoT stale time in seconds (10-3600, default 120).",
+            "in": "query",
+            "name": "stale_s",
+            "required": false,
+            "schema": {
+              "default": 120,
+              "maximum": 3600,
+              "minimum": 10,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CotFeed"
+                }
+              }
+            },
+            "description": "CoT events"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          }
+        ],
+        "summary": "Risk-typed CoT events for TAK",
+        "tags": [
+          "History"
+        ]
+      }
+    },
+    "/api/v1/flights": {
+      "get": {
+        "operationId": "listFlights",
+        "parameters": [
+          {
+            "description": "A flight_id: return that flight.",
+            "in": "query",
+            "name": "id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "With id: json (default), geojson, kml or cot.",
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "geojson",
+                "kml",
+                "cot"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only this UAS ID.",
+            "in": "query",
+            "name": "uas_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Flights ending at or after (ms since epoch).",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Flights starting at or before (ms since epoch).",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Minimum risk (0-100).",
+            "in": "query",
+            "name": "min_risk",
+            "required": false,
+            "schema": {
+              "format": "double",
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/geo+json": {
+                "schema": {
+                  "properties": {
+                    "features": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "type": {
+                      "enum": [
+                        "FeatureCollection"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "features"
+                  ],
+                  "type": "object"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FlightList"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Flight"
+                    }
+                  ]
+                }
+              },
+              "application/vnd.google-earth.kml+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Without id: flight list. With id: the flight (json, geojson, kml or cot)."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No such flight (or past retention)."
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          }
+        ],
+        "summary": "Stored flights, or one flight for replay",
+        "tags": [
+          "History"
+        ]
+      }
+    },
+    "/api/v1/incidents": {
+      "get": {
+        "operationId": "listIncidents",
+        "parameters": [
+          {
+            "description": "ms since epoch (default to - 30 days).",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "ms since epoch (default now).",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Only this kind.",
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "enum": [
+                "zone_entry",
+                "zone_approach",
+                "airspace",
+                "spoof"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "json (default) or csv.",
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "csv"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentReport"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Incidents (JSON) or CSV."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          }
+        ],
+        "summary": "Incident records with totals",
+        "tags": [
+          "Incidents"
+        ]
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "getAccount",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            },
+            "description": "Account"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          }
+        ],
+        "summary": "Plan, status, this month's usage and limits",
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/api/v1/misb/analyze": {
+      "post": {
+        "description": "Meter: misb_bytes.",
+        "operationId": "misbAnalyze",
+        "parameters": [
+          {
+            "description": "Output.",
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "html",
+                "geojson",
+                "kml",
+                "csv"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "json: per-packet geometry entries to return (default 5000, 0 = all). Findings are never truncated.",
+            "in": "query",
+            "name": "max_packets",
+            "required": false,
+            "schema": {
+              "default": 5000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "html: file name shown in the report.",
+            "in": "query",
+            "name": "name",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "A KLV stream or an MPEG-TS file with a KLV data stream.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/geo+json": {
+                "schema": {
+                  "properties": {
+                    "features": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "type": {
+                      "enum": [
+                        "FeatureCollection"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "features"
+                  ],
+                  "type": "object"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MisbAnalysis"
+                }
+              },
+              "application/vnd.google-earth.kml+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Conformance and geometry (json), report page (html), or map exports."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Monthly quota for this meter reached."
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          }
+        ],
+        "summary": "MISB ST 0601 / STANAG 4609 conformance and telemetry-to-map",
+        "tags": [
+          "MISB"
+        ]
+      }
+    },
+    "/api/v1/misb/repair": {
+      "post": {
+        "description": "Meter: misb_bytes.",
+        "operationId": "misbRepair",
+        "parameters": [
+          {
+            "description": "Add this LS version (e.g. 19) to packets missing one; 0 = off.",
+            "in": "query",
+            "name": "insert_version",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Drop packets whose timestamp goes backwards.",
+            "in": "query",
+            "name": "drop_time_regressions",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "json returns {log, klv_base64}.",
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "A KLV stream or an MPEG-TS file with a KLV data stream.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MisbRepairJson"
+                }
+              },
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The repaired KLV stream (default) or {log, klv_base64} (format=json).",
+            "headers": {
+              "X-Repair-Summary": {
+                "description": "JSON: {packets_out, actions: {action: count}, after: {errors, warnings, passed}} (binary response only).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Monthly quota for this meter reached."
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          }
+        ],
+        "summary": "Repair an ST 0601 KLV stream",
+        "tags": [
+          "MISB"
+        ]
+      }
+    },
+    "/api/v1/rid/analyze": {
+      "post": {
+        "description": "Meters: rid_records (one per record) and airspace_points (one per record, up to 30,000, unless airspace=false).",
+        "operationId": "ridAnalyze",
+        "parameters": [
+          {
+            "description": "json (default) or html report.",
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "html"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated extras: geojson, kml, cot, points.",
+            "in": "query",
+            "name": "include",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "false skips the airspace check.",
+            "in": "query",
+            "name": "airspace",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "false does not store flights.",
+            "in": "query",
+            "name": "history",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Capture uploads: receiver id (default rx1).",
+            "in": "query",
+            "name": "receiver",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Capture uploads: receiver latitude.",
+            "in": "query",
+            "name": "lat",
+            "required": false,
+            "schema": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          {
+            "description": "Capture uploads: receiver longitude.",
+            "in": "query",
+            "name": "lon",
+            "required": false,
+            "schema": {
+              "format": "double",
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RidAnalyzeRequest"
+              }
+            },
+            "application/octet-stream": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "JSON records from any number of receivers, or one receiver's raw pcap / pcapng / RIDF capture.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RidAnalysis"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Analysis (JSON) or the report page (format=html)."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "More receivers in one request than the plan fuses."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The capture could not be decoded."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Monthly quota for this meter reached."
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          }
+        ],
+        "summary": "Fuse Remote ID from many receivers; spoofing, airspace, Part 89 and incidents",
+        "tags": [
+          "Remote ID"
+        ]
+      }
+    },
+    "/api/v1/zones": {
+      "get": {
+        "operationId": "listZones",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZoneList"
+                }
+              }
+            },
+            "description": "Zones"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          }
+        ],
+        "summary": "Your protected zones",
+        "tags": [
+          "Incidents"
+        ]
+      },
+      "put": {
+        "operationId": "replaceZones",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZoneList"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZoneList"
+                }
+              }
+            },
+            "description": "Saved zones"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          }
+        ],
+        "summary": "Replace your protected zones",
+        "tags": [
+          "Incidents"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyHeader": []
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://uas.tensorust.com"
+    }
+  ],
+  "tags": [
+    {
+      "description": "Key status, usage and service health.",
+      "name": "Account"
+    },
+    {
+      "description": "Multi-receiver Remote ID analysis.",
+      "name": "Remote ID"
+    },
+    {
+      "description": "Live FAA airspace and TFR checks.",
+      "name": "Airspace"
+    },
+    {
+      "description": "MISB ST 0601 / STANAG 4609 metadata.",
+      "name": "MISB"
+    },
+    {
+      "description": "Stored flights and the TAK CoT feed.",
+      "name": "History"
+    },
+    {
+      "description": "Protected zones, incidents and alerts.",
+      "name": "Incidents"
+    }
+  ]
+}

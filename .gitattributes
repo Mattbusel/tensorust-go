@@ -1,0 +1,3 @@
+* text=auto eol=lf
+*.gen.go linguist-generated=true
+specs/gen/* linguist-generated=true
